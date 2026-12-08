@@ -29,9 +29,14 @@ for i = 1:cfg.cv.repeats % Loop over CV repeats
         y_test = Y(test_set==1);  
         y_train = Y(train_set==1);
         if isfield(cfg.cv, 'stack_preds')
-            for n_stacks = 1:size(cfg.cv.stack_preds,2)
-                x_train = [X(train_set==1,:), cfg.cv.stack_preds{n_stacks}(train_set==1, i)];
-                x_test = [X(test_set==1,:), cfg.cv.stack_preds{n_stacks}(test_set==1, i)];
+            for n_stacks = 1:numel(cfg.cv.stack_preds)
+                if n_stacks == 1
+                    x_train = [X(train_set==1,:), cfg.cv.stack_preds{n_stacks}(train_set==1, i)];
+                    x_test = [X(test_set==1,:), cfg.cv.stack_preds{n_stacks}(test_set==1, i)];
+                else
+                    x_train = [x_train, cfg.cv.stack_preds{n_stacks}(train_set==1, i)];
+                    x_test = [x_test, cfg.cv.stack_preds{n_stacks}(test_set==1, i)];
+                end
             end
         else
             x_train = X(train_set==1,:);        
