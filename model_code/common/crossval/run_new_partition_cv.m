@@ -77,12 +77,12 @@ for i = 1:cfg.cv.repeats % Loop over CV repeats
 
                 % Regress Y on confounds and get residual Y
                 disp('Regressing confounds out of Y...');
-                [y_train, cv_results.r2_confound(i,j), coeff_confound] = regress_confounds_from_Y(y_train, conf_train);
+                [y_train, cv_results.r2_confound(i,j), cv_results.coeff_confound(:,i,j)] = regress_confounds_from_Y(y_train, conf_train);
                 disp(['Confound model explained ' num2str(round(cv_results.r2_confound(i,j), 4)*100) '% variance in Y.']);
                 disp('Continuing analysis with Y residuals as target variable');    
                
                 % Fit training confound model to test set and get residuals (new Y)
-                y_pred_confound = [ones(length(y_test), 1) conf_test]*coeff_confound;
+                y_pred_confound = [ones(length(y_test), 1) conf_test]*cv_results.coeff_confound(:,i,j);
                 y_test = y_test - y_pred_confound;
                 clear y_pred_confound conf_train conf_test Cc Sc  
 
