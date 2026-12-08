@@ -16,7 +16,7 @@ if cfg.hp_opt.bayes_opt == 0
                 end
             else
                 disp(['Running ' num2str(cfg.hp_opt.repeats) ' repeats of ' num2str(cfg.hp_opt.holdout .* 100) '% hold-out optimization for model hyperparameters']);                
-                c = cvpartition(N, 'KFold', cfg.hp_opt.folds);
+                c = cvpartition(N, 'Holdout', cfg.hp_opt.holdout);
             end
         case 'KFold' 
             if ~isempty(cfg.strat_var) 
@@ -78,7 +78,7 @@ else
     end
     
     % Acquisition function name
-    if isfield(cfg, 'AcqFuncName')
+    if isfield(cfg.hp_opt, 'AcqFuncName')
        hp_opt.AcquisitionFunctionName=cfg.hp_opt.acq_func_name;
     end
     output = hp_opt;
