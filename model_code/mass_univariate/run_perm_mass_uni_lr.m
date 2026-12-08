@@ -66,11 +66,7 @@ end
 
 % Save permutation results if indicated
 if cfg.perm.save_perm_results == 1
-    if isfile('perm_results.mat')
-       save('perm_results.mat', 't_perm', '-append');
-    else
-       save('perm_results.mat', 't_perm', '-v7.3');
-    end
+   save('perm_results.mat', 't_perm', '-v7.3');
 end
 clear perm_results
 

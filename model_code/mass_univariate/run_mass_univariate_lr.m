@@ -1,6 +1,6 @@
 function model_results = run_mass_univariate_lr(X, Y, cfg, model_results)
 
-% Run mass univariate logistic regression - doesn't currently work
+% Run mass univariate logistic regression
 % Joseph Griffis 2024
 
 % Preallocate outputs
@@ -15,10 +15,12 @@ end
 % Get confounds (parfor doesn't like dot indexing)
 if isfield(cfg, 'confounds') && cfg.parallel == 1
     confounds = cfg.confounds;
+else
+    confounds = [];
 end
 
 % Define options
-options = statset('Display','off', 'MaxIter', 5);
+options = statset('Display','off', 'MaxIter', cfg.log_reg.max_iter);
 
 % Parallel processing if indicated
 if cfg.parallel == 1
