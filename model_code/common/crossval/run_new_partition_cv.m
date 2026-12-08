@@ -81,7 +81,7 @@ for i = 1:cfg.cv.repeats % Loop over CV repeats
                 % Fit training confound model to test set and get residuals (new Y)
                 y_pred_confound = [ones(length(y_test), 1) conf_test]*cv_results.coeff_confound(:,i,j);
                 y_test = y_test - y_pred_confound;
-                clear y_pred_confound
+                clear y_pred_confound conf_train conf_test Cc Sc  
 
                 % Regress confounds out of X if specified
                 if isfield(cfg, 'confound_opt')
@@ -90,7 +90,7 @@ for i = 1:cfg.cv.repeats % Loop over CV repeats
                         [x_train, coeff_confound_x] = regress_confounds_from_X_cv(x_train, cfg.confounds(train_set,:));
                         x_pred_confound = [ones(size(x_test,1),1) cfg.confounds(test_set,:)]*coeff_confound_x;
                         x_test = x_test - x_pred_confound;
-                        clear x_pred_confound
+                        clear x_pred_confound conf_train conf_test Cc Sc  
                         disp('Continuing analysis with X residuals as predictor variables');   
                     end
                 end
@@ -104,17 +104,12 @@ for i = 1:cfg.cv.repeats % Loop over CV repeats
                 [conf_train, Cc, Sc] = normalize(conf_train);
                 conf_test = (conf_test-Cc)./Sc;
 
-                % Regress confounds out of X if specified
-                if isfield(cfg, 'confound_opt')
-                    if strcmp(cfg.confound_opt, 'regress_both')
-                        disp('Regressing confounds out of X...')
-                        [x_train, coeff_confound_x] = regress_confounds_from_X_cv(x_train, conf_train);
-                        x_pred_confound = [ones(size(x_test,1),1) conf_test]*coeff_confound_x;
-                        x_test = x_test - x_pred_confound;
-                        clear x_pred_confound                        
-                        disp('Continuing analysis with X residuals as predictor variables');   
-                    end
-                end 
+                % Regress confounds out of X
+                [x_train, coeff_confound_x] = regress_confounds_from_X_cv(x_train, conf_train);
+                x_pred_confound = [ones(size(x_test,1),1) conf_test]*coeff_confound_x;
+                x_test = x_test - x_pred_confound;
+                clear x_pred_confound conf_train conf_test Cc Sc                        
+                disp('Continuing analysis with X residuals as predictor variables');   
             end
         end
 
