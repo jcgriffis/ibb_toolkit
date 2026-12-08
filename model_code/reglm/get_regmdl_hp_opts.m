@@ -108,7 +108,7 @@ else
     end
     
     % Acquisition function name
-    if ~isfield(cfg, 'AcqFuncName')
+    if ~isfield(cfg.hp_opt, 'acq_func_name')
         hp_opt.AcquisitionFunctionName='expected-improvement-plus';
     else
         hp_opt.AcquisitionFunctionName=cfg.hp_opt.acq_func_name;
