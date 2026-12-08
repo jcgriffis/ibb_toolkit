@@ -23,6 +23,24 @@ function [model_results] = fit_and_evaluate_model(cfg)
 % model_results - structure containing relevant results and parameters for fixed effect model and bootstrap analyses
 % cv_results - structure containing relevant results for nested CV analyses
 
+% Create output directory if needed
+if ~isfolder(cfg.out_dir)
+    mkdir(cfg.out_dir);
+end
+cd(cfg.out_dir);
+
+% Delete existing results if present in output directory and analysis that generated them is being repeated
+cd(cfg.out_dir)
+if isfile('model_results.mat') && cfg.fit_explanatory_model == 1
+    delete('model_results.mat');
+end
+if isfile('cv_results.mat') && cfg.cross_validation == 1
+    delete('cv_results.mat');
+end
+if isfile('perm_results.mat') && cfg.cross_validation == 1 && cfg.cv.permutation == 1
+    delete('perm_results.mat');
+end
+
 % Start timer
 tic;
 
@@ -51,12 +69,6 @@ if strcmp(cfg.model_spec, 'olsr')
     mdl = fitlm(X, Y, cfg.model_terms, "CategoricalVars", cfg.categorical_X);
     cfg.mdl_dim = length(mdl.Coefficients.Estimate);
 end
-
-% Create output directory if needed
-if ~isfolder(cfg.out_dir)
-    mkdir(cfg.out_dir);
-end
-cd(cfg.out_dir);
 
 % Get lesion frequency map
 if cfg.gen_freq_map == 1
