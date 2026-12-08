@@ -10,7 +10,11 @@ end
 
 % Preallocate relevant fields
 if perm_flag == 0
-    cv_results = preallocate_cv_results(size(X,1), size(X,2), cfg);
+    if ~isfield(cfg.cv, 'stack_preds')
+        cv_results = preallocate_cv_results(size(X,1), size(X,2), cfg);
+    else
+        cv_results = preallocate_cv_results(size(X,1), size(X,2)+numel(cfg.cv.stack_preds), cfg); 
+    end
 elseif perm_flag == 1
     
     % Preallocate relevant fields
