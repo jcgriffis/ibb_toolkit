@@ -106,5 +106,9 @@ end
 % Save CV results
 if cfg.cv.save_cv_results == 1 && perm_flag == 0
     cd(cfg.out_dir);
-    save('cv_results.mat', 'cv_results', '-v7.3');
+    if ~isfile('cv_results.mat')
+        save('cv_results.mat', 'cv_results', '-v7.3');
+    else
+        save('cv_results.mat', 'cv_results', '-append');
+    end    
 end
