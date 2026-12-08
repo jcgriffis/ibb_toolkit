@@ -168,10 +168,7 @@ writelines(model_results.results_text, 'results_summary.txt');
 
 % Save full model results
 if cfg.save_model_results == 1
-    if isfile('model_results.mat')
-       save('model_results.mat', 'model_results', '-append');
-    else
-       save('model_results.mat', 'model_results', '-v7.3');
-    end
+   save('model_results.mat', 'model_results', '-v7.3');
 end
+
 end
