@@ -59,11 +59,7 @@ if isfield(cv_results.cfg.cv, 'save_perm_cv_results')
           perm_cv_results.roc_auc = roc_auc;
        end
        cd(cv_results.cfg.out_dir);
-       if isfile('perm_cv_results.mat')
-           save('perm_cv_results.mat',  'perm_cv_results', '-append');
-       else
-           save('perm_cv_results.mat',  'perm_cv_results', '-v7.3');
-       end      
+       save('perm_cv_results.mat',  'perm_cv_results', '-v7.3');
     end
 end
 end
