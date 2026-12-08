@@ -19,7 +19,7 @@ switch cfg.hp_opt.cv_type
     case 'KFold' 
         if ~isempty(cfg.strat_var) && cfg.hp_opt.repartition == 0
             if isfield(cfg, 'train_set')
-                c = cvpartition(cfg.strat_groups(cfg.train_set), 'KFold', cfg.hp_opt.folds);
+                c = cvpartition(cfg.strat_groups(cfg.train_set==1), 'KFold', cfg.hp_opt.folds);
             else
                 c = cvpartition(cfg.strat_groups, 'KFold', cfg.hp_opt.folds);
             end
