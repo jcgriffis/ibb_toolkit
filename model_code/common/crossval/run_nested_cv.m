@@ -74,10 +74,10 @@ if cfg.cat_Y == 0 && perm_flag == 0
     [cv_results.all.corr, cv_results.all.corr_pval] = corr(get_summary(cv_results.all.pred_y, 2), cv_results.all.obs_y, 'tail', 'right');
     disp(['Full-sample Cross-Validation Correlation Test: r=' num2str(cv_results.all.corr) ', p=' num2str(cv_results.all.corr_pval)]);
 elseif cfg.cat_Y == 1 && perm_flag == 0
-    cv_results.all.confusion = confusionchart(Y, mode(cv_results.all.pred_y,2));
-    [~, cv_results.all.fisher_pval, cv_results.all.fisher_stat] = fishertest(cv_results.all.confusion.NormalizedValues);
-    cv_results.all.classrate(1) = cv_results.all.confusion.NormalizedValues(1,1) ./ (cv_results.all.confusion.NormalizedValues(1,2) + cv_results.all.confusion.NormalizedValues(1,1));
-    cv_results.all.classrate(2) = cv_results.all.confusion.NormalizedValues(2,2) ./ (cv_results.all.confusion.NormalizedValues(2,2) + cv_results.all.confusion.NormalizedValues(2,1));    
+    cv_results.all.confusion = confusionmat(Y, mode(cv_results.all.pred_y,2));
+    [~, cv_results.all.fisher_pval, cv_results.all.fisher_stat] = fishertest(cv_results.all.confusion);
+    cv_results.all.classrate(1) = cv_results.all.confusion(1,1) ./ (cv_results.all.confusion(1,2) + cv_results.all.confusion(1,1));
+    cv_results.all.classrate(2) = cv_results.all.confusion(2,2) ./ (cv_results.all.confusion(2,2) + cv_results.all.confusion(2,1));    
     roc_obj = rocmetrics(cv_results.all.obs_y, get_summary(cv_results.all.pred_score,2), 1);
     cv_results.all.roc_auc = roc_obj.AUC;
     disp(['Full-sample Cross-Validation Fisher Exact Test: odds ratio=' num2str(cv_results.all.fisher_stat.OddsRatio) ', p=' num2str(cv_results.all.fisher_pval)]);
