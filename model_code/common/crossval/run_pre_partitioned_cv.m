@@ -71,8 +71,8 @@ for i = 1:cfg.cv.repeats % Loop over CV repeats
                 if isfield(cfg, 'confound_opt')
                     if strcmp(cfg.confound_opt, 'regress_both')
                         disp('Regressing confounds out of X...')
-                        [x_train, coeff_confound_x] = regress_confounds_from_X_cv(x_train, cfg.confounds(train_set,:));
-                        x_pred_confound = [ones(size(x_test,1),1) cfg.confounds(test_set,:)]*coeff_confound_x;
+                        [x_train, coeff_confound_x] = regress_confounds_from_X_cv(x_train, cfg.confounds(train_set==1,:));
+                        x_pred_confound = [ones(size(x_test,1),1) cfg.confounds(test_set==1,:)]*coeff_confound_x;
                         x_test = x_test - x_pred_confound;
                         clear x_pred_confound conf_train conf_test Cc Sc  
                         disp('Continuing analysis with X residuals as predictor variables');   
