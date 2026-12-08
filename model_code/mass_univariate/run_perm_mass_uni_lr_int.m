@@ -24,7 +24,7 @@ confounds = cfg.confounds;
 int_term = confounds(:,cfg.int_term);
 
 % Define options 
-options = statset('Display','off', 'MaxIter', 5);
+options = statset('Display','off', 'MaxIter', cfg.logreg.max_iter);
 
 % Run permutations
 if cfg.parallel == 1

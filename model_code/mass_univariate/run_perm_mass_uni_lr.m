@@ -23,7 +23,7 @@ t_perm = zeros(size(X,2), n_perm);
 confounds = cfg.confounds;
 
 % Define options 
-options = statset('Display','off', 'MaxIter', 5);
+options = statset('Display','off', 'MaxIter', cfg.logreg.max_iter);
 
 % Run permutations
 if cfg.parallel == 1

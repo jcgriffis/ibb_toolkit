@@ -20,7 +20,7 @@ else
 end
 
 % Define options
-options = statset('Display','off', 'MaxIter', cfg.log_reg.max_iter);
+options = statset('Display','off', 'MaxIter', cfg.logreg.max_iter);
 
 % Parallel processing if indicated
 if cfg.parallel == 1
