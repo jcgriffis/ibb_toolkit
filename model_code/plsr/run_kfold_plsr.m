@@ -1,4 +1,5 @@
 function [opt_k, all_mse] = run_kfold_plsr(X,Y,cfg)
+
 % This function identifies the optimal number of PLSR components
 % Inputs:
 % X: predictor matrix (Nxk)
@@ -15,8 +16,8 @@ if isfield(cfg.hp_opt, 'n_comp')
         n_comp = min(size(X))-1;
     end
 else
-    disp(['Using maximum possible number of: ' num2str(cfg.hp_opt.n_comp) ' components']);
-    n_comp = min(size(X))-1;
+    n_comp = min(size(X))-1;    
+    warning(['Number of components not specified; using maximum possible number of components: (' num2str(n_comp) ')']);
 end    
 
 % Parallel flag
@@ -46,23 +47,17 @@ if ~isempty(cfg.strat_var)
     end
 
     % pre-allocate outputs
+    n_comp = min(n_comp, min(c.TrainSize) - 1); % Ensure n_comp is less than the smallest training fold-1
     all_mse = zeros(length(cfg.hp_opt.repeats), n_comp);
 
     for i = 1:cfg.hp_opt.repeats
         disp(['Running cross-validation iteration: ' num2str(i) '/' num2str(cfg.hp_opt.repeats)]);
+        
         % repartition data 
         if i > 1 
             c = c.repartition;
         end
-        
-        % Make sure n_comp is valid given size of training set
-        for j = 1:length(c.NumTestSets)
-            n_train = numel(find(training(c,j)));
-            if n_comp > (n_train - 1)
-                n_comp = n_train - 1;
-            end
-        end
-
+         
         % Fit PLS model with Kfold cross-validation
         [~,~,~,~,~,~, MSE] = plsregress(X, Y, n_comp,'cv', c, 'Options', options);
         
@@ -72,7 +67,7 @@ if ~isempty(cfg.strat_var)
         if length(y_mse) < n_comp
             % Buffer with NaNs if sample is too small to get n_comp components
             len_dif = n_comp - length(y_mse);
-            y_mse((end-len_dif):end) = NaN;
+            y_mse((end-len_dif):end);
         end
 
         all_mse(i,:) = y_mse;
@@ -81,7 +76,7 @@ if ~isempty(cfg.strat_var)
 
     % Get average MSE across repeats
     if cfg.hp_opt.repeats > 1
-        mean_mse = mean(all_mse);
+       mean_mse = mean(all_mse, 1, 'omitnan');
     else
         mean_mse = all_mse;
     end
