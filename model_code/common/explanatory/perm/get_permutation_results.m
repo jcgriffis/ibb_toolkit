@@ -14,7 +14,7 @@ end
 % Compute voxel-level p-values
 if cfg.perm.coeff_p == 1
     disp('Computing voxel-level permutation p-values...')
-    if ~strcmp(cfg.model_spec, 'ttest')
+    if ~strcmp(cfg.model_spec, {'ttest', 'municorr'}) 
         model_results.perm.p_coeff = get_perm_beta_pvals(model_results.coeff, perm_coeff, cfg.perm.n_perm);            
     else
         model_results.perm.p_coeff = get_perm_beta_pvals(model_results.tstat, perm_coeff, cfg.perm.n_perm);            
