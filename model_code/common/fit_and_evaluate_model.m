@@ -30,7 +30,6 @@ end
 cd(cfg.out_dir);
 
 % Delete existing results if present in output directory and analysis that generated them is being repeated
-cd(cfg.out_dir)
 if isfile('model_results.mat') && cfg.fit_explanatory_model == 1
     delete('model_results.mat');
 end
