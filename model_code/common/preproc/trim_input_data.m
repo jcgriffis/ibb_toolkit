@@ -5,10 +5,10 @@ function [X_trim, X_inc_ind, Y, cfg] = trim_input_data(cfg)
 
 if ~strcmp(cfg.model_spec, 'olsr')
     % Set any NaN or Inf data to 0
-    xnan_check = sum(isnan(cfg.X));
-    xinf_check = sum(isinf(cfg.X));
-    ynan_check = sum(isnan(cfg.Y));
-    yinf_check = sum(isinf(cfg.Y));
+    xnan_check = sum(isnan(cfg.X(:)));
+    xinf_check = sum(isinf(cfg.X(:)));
+    ynan_check = sum(isnan(cfg.Y(:)));
+    yinf_check = sum(isinf(cfg.Y(:)));
     if xnan_check > 0
        warning('NaN values present in predictor matrix, setting NaN values to zero and proceeding with analysis. Check data processing if not expected.');
        cfg.X(isnan(cfg.X))=0;
