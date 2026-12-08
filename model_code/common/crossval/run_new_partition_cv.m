@@ -67,8 +67,8 @@ for i = 1:cfg.cv.repeats % Loop over CV repeats
             if ~isempty(cfg.confounds) % Confound regression
                 
                 % Standardize confounds
-                conf_train = cfg.confounds(train_set);
-                conf_test = cfg.confounds(test_set);
+                conf_train = cfg.confounds(train_set,:);
+                conf_test = cfg.confounds(test_set,:);
                 [conf_train, Cc, Sc] = normalize(conf_train);
                 conf_test = (conf_test-Cc)./Sc;
 
@@ -99,8 +99,8 @@ for i = 1:cfg.cv.repeats % Loop over CV repeats
             if ~isempty(cfg.confounds)
 
                 % Standardize confounds
-                conf_train = cfg.confounds(train_set);
-                conf_test = cfg.confounds(test_set);
+                conf_train = cfg.confounds(train_set,:);
+                conf_test = cfg.confounds(test_set,:);
                 [conf_train, Cc, Sc] = normalize(conf_train);
                 conf_test = (conf_test-Cc)./Sc;
 
