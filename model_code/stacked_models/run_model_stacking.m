@@ -50,7 +50,7 @@ if cfg.fit_explanatory_model == 1
     end
 
     % Add other predictors as needed
-    if isfield(cfg, 'other_predictiors')
+    if isfield(cfg, 'other_predictors')
         cfg.X = [cfg.X, cfg.other_predictors];
     end
 
