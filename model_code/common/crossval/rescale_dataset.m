@@ -8,7 +8,7 @@ end
 
 % Apply standardization if specified
 if cfg.standardize == 1  % Convert X to z-scores
-    miss_col = sum(x_train,1)==0;
+    miss_col = std(x_train,1)==0;
     [x_train, cfg.Cx, cfg.Sx] = normalize(x_train, cfg.standardize_method, cfg.standardize_type);
     x_train(:,miss_col)=0; % Since normalize will cause columns to become NaN if they are all 0
     x_test = normalize(x_test, 'center', cfg.Cx, 'scale', cfg.Sx);
@@ -22,7 +22,7 @@ elseif cfg.standardize == 2 % Convert Y to z-scores
         y_test = normalize(y_test, 'center', cfg.Cy, 'scale', cfg.Sy);
     end
 elseif cfg.standardize == 3 % Convert X and Y to z-scores
-    miss_col = sum(x_train,1)==0;
+    miss_col = std(x_train,1)==0;
     [x_train, cfg.Cx, cfg.Sx] = normalize(x_train, cfg.standardize_method, cfg.standardize_type);
     x_train(:,miss_col)=0; % Since normalize will cause columns to become NaN if they are all 0
     x_test = normalize(x_test, 'center', cfg.Cx, 'scale', cfg.Sx);
