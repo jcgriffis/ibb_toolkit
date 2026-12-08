@@ -66,8 +66,7 @@ if ~isempty(cfg.strat_var)
 
         if length(y_mse) < n_comp
             % Buffer with NaNs if sample is too small to get n_comp components
-            len_dif = n_comp - length(y_mse);
-            y_mse((end-len_dif):end);
+            y_mse(end+1:n_comp) = NaN;
         end
 
         all_mse(i,:) = y_mse;
