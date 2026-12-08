@@ -4,6 +4,9 @@ function Y = check_Y_data(X, Y, cfg)
 % Joseph Griffis 2024
 
 if cfg.cat_Y == 1
+    if numel(unique(Y)) > 2
+        error('More than 2 categories in categorical outcome. Multiple category outcomes not currently supported. Please check the data and try again.');
+    end
     if isnumeric(Y)
         if min(Y) ~= -1
             disp('Recoding group with minimum value to -1');
@@ -23,7 +26,7 @@ if cfg.cat_Y == 1
             Y = temp_Y; 
             clear temp_Y;
         else
-            error('Categorical outcome contains more than 2 categories. Please check the data and try again.');
+            error('More than 2 categories in categorical outcome. Multiple category outcomes not currently supported. Please check the data and try again.');
         end
     else
         error('Categorical outcome specified, but data are not properly formatted. Please code groups as -1 and 1 and try again.');
@@ -31,7 +34,6 @@ if cfg.cat_Y == 1
 elseif cfg.cat_Y == 0
     if isnumeric(Y)
         unique_vals_Y = unique(Y);
-        unique_vals_X = unique(X(:));
         if length(unique_vals_Y) == 2
             if ~contains(cfg.model_spec, {'municorr', 'bmunz', 'ttest'})
                 error('Modeling approach assumes continuous outcome variable, but outcome variable only has two values. Check data and use classification approach if necessary.');
@@ -39,7 +41,7 @@ elseif cfg.cat_Y == 0
                 warning('Y data appear categorical. Proceeding with analysis, but make sure that the data are correct');
             end                
         end
-        clear unique_vals_Y unique_vals_X
+        clear unique_vals_Y
     else
         error('Continuous modeling approach selected, but outcome data are not numeric. Please check data and try again');
     end
