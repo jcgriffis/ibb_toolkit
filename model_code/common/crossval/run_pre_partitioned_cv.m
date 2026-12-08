@@ -48,10 +48,13 @@ for i = 1:cfg.cv.repeats % Loop over CV repeats
             if ~isempty(cfg.confounds) % Confound regression
                 
                 % Standardize confounds
-                conf_train = cfg.confounds(train_set,:);
-                conf_test = cfg.confounds(test_set,:);
+                conf_train = cfg.confounds(train_set==1,:);
+                conf_test = cfg.confounds(test_set==1,:);
                 [conf_train, Cc, Sc] = normalize(conf_train);
                 conf_test = (conf_test-Cc)./Sc;
+                nan_check = sum(isnan(conf_train),1);
+                conf_train(nan_check>0) = cfg.confounds(train_set==1, nan_check>0);
+                conf_test(:,nan_check>0) = cfg.confounds(test_set==1, nan_check>0);
 
                 % Regress Y on confounds and get residual Y
                 disp('Regressing confounds out of Y...');
@@ -80,10 +83,13 @@ for i = 1:cfg.cv.repeats % Loop over CV repeats
             if ~isempty(cfg.confounds)
 
                 % Standardize confounds
-                conf_train = cfg.confounds(train_set,:);
-                conf_test = cfg.confounds(test_set,:);
+                conf_train = cfg.confounds(train_set==1,:);
+                conf_test = cfg.confounds(test_set==1,:);
                 [conf_train, Cc, Sc] = normalize(conf_train);
                 conf_test = (conf_test-Cc)./Sc;
+                nan_check = sum(isnan(conf_train),1);
+                conf_train(nan_check>0) = cfg.confounds(train_set==1, nan_check>0);
+                conf_test(:,nan_check>0) = cfg.confounds(test_set==1, nan_check>0);
 
                 % Regress confounds out of X
                 [x_train, coeff_confound_x] = regress_confounds_from_X_cv(x_train, conf_train);
