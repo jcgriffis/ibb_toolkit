@@ -132,6 +132,7 @@ switch cfg.model_spec
         cfg.cat_Y = 1;
         cfg.hp_opt = [];        
         cfg.standardize = 0;        
+        cfg.logreg.max_iter = 100;
         addpath(fullfile(cfg.model_dir, 'mass_univariate'));    
     case 'munimnr' % Mass univariate ordinal regression 
         cfg.cat_Y = 0;
