@@ -32,7 +32,7 @@ function cfg = check_and_fill_cfg_fields(cfg)
         cfg.cross_validation = 0;
     end
     
-    % Bootstrapping
+    % Bootstrap testing
     if ~isfield(cfg, 'bootstrap') && ~contains(cfg.model_spec, {'municorr', 'bmunz', 'ttest', 'munilr', 'muniolsr', 'prop_sub', 'munimnr'})
         disp('cfg.bootstrap field is empty; setting to 1 with default settings')
         cfg.bootstrap = 1;
