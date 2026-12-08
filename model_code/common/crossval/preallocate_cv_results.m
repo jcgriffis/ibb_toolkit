@@ -64,7 +64,7 @@ if ~strcmp(cfg.model_spec, 'olsr')
     cv_results.avg.coeff = zeros(col_x, cfg.cv.repeats).*NaN;
     cv_results.coeff = zeros(col_x, cfg.cv.repeats, cfg.cv.folds);   
 else
-        if isfield(cfg, 'model_dim')
+        if isfield(cfg, 'mdl_dim')
             cv_results.coeff = zeros(cfg.mdl_dim, cfg.cv.repeats, cfg.cv.folds).*NaN;
             cv_results.avg.coeff = zeros(cfg.mdl_dim, cfg.cv.repeats).*NaN;
         else
