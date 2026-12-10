@@ -16,7 +16,7 @@ end
 % Confound regression outputs
 if isfield(cfg, 'confounds') && ~isempty(cfg.confounds) % Confound regression
     cv_results.r2_confound = NaN(cfg.cv.repeats, cfg.cv.folds);
-    cv_results.coeff_confound = zeros(size(cfg.confounds,2)+1,cfg.cv.repeats, cfg.cv.folds);
+    cv_results.coeff_confound = NaN(size(cfg.confounds,2)+1,cfg.cv.repeats, cfg.cv.folds);
 end
 
 % Common outputs
@@ -36,11 +36,7 @@ if cfg.cat_Y == 0
 else
 
     % Results for full sample (collapsed across folds)    
-    cv_results.classrate1 = zeros(cfg.cv.repeats, cfg.cv.folds);
-    cv_results.classrate2 = zeros(cfg.cv.repeats, cfg.cv.folds); 
     cv_results.roc_auc = NaN(cfg.cv.repeats, cfg.cv.folds);
-    cv_results.avg.classrate1 = zeros(cfg.cv.repeats, 3);
-    cv_results.avg.classrate2 = zeros(cfg.cv.repeats, 3);    
     cv_results.avg.roc_auc = zeros(cfg.cv.repeats, 1);
 
 end

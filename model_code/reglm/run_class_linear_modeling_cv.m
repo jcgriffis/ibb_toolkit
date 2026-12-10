@@ -147,7 +147,7 @@ if perm_flag == 0
     cv_results.classrate(i,j,1) = numel(intersect(find(pred_y==-1), find(y_test==-1)))./numel(find(y_test==-1));    
     cv_results.classrate(i,j,3) = numel(find(pred_y==y_test))./numel(find(y_test));
     cv_results.coeff(:,i,j) = mdl.Beta; % beta coefficients    
-    cv_results.beta_0(:,i,j) = mdl.Bias; % intercept
+    cv_results.beta_0(i,j) = mdl.Bias; % intercept
     cv_results.lambda(i,j) = opt_l; % optimal lambda from training set
     cv_results.opt_thresh(i,j) = opt_thresh;
 end
