@@ -11,11 +11,12 @@ function [opt_k, y_mse] = run_loocv_plsr(X,Y,cfg)
 % Partition data 
 c = cvpartition(rows_x, 'LeaveOut');
 
-% Max number of components
+% Max number of components (each LOO training set has rows_x-1 observations)
+max_comp = min(rows_x-2, size(X,2));
 if isfield(cfg.hp_opt, 'n_comp')
-    n_comp = cfg.hp_opt.n_comp;
+    n_comp = min(cfg.hp_opt.n_comp, max_comp);
 else
-    n_comp = min(size(X))-1;
+    n_comp = max_comp;
 end
 
 % Parallel flag
@@ -31,7 +32,21 @@ end
 % Get MSE for outcome
 y_mse = MSE(2,2:end);
 
-% Find last component that decreased CV MSE
-opt_k = find(diff(y_mse) > 0,1);
+% Select component number using the requested method (same rules as run_kfold_plsr)
+if isfield(cfg.hp_opt, 'comp_method')
+    comp_method = cfg.hp_opt.comp_method;
+else
+    comp_method = 'dif_mse';
+end
+switch comp_method
+    case 'min_mse' % component with minimum CV-MSE
+        [~, opt_k] = min(y_mse);
+        opt_k = opt_k(1);
+    otherwise % last component that decreased CV-MSE
+        opt_k = find(diff(y_mse) > 0, 1);
+        if isempty(opt_k) % MSE never increased, so all components decreased CV-MSE
+            opt_k = n_comp;
+        end
+end
 
 end

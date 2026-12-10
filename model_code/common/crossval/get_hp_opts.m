@@ -78,7 +78,7 @@ else
     end
     
     % Acquisition function name
-    if isfield(cfg.hp_opt, 'AcqFuncName')
+    if isfield(cfg.hp_opt, 'acq_func_name')
        hp_opt.AcquisitionFunctionName=cfg.hp_opt.acq_func_name;
     end
     output = hp_opt;

@@ -183,7 +183,7 @@ if isfield(model_results.cfg, 'perm') && model_results.cfg.perm.write_perm_image
     % FWE voxel p-values
     if isfield(model_results.perm, 'fdrp_coeff')
         nifti_out(:) = 0;
-        nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = get_summary(model_results.coeff) .* (model_results.perm.fdrp_coeff <= model_results.cfg.fwe_thresh);
+        nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = get_summary(model_results.coeff) .* (model_results.perm.fdrp_coeff <= model_results.cfg.fdr_thresh);
         niftiwrite(nifti_out, [prefix '_vfdr' fdr_thresh '.nii'], nifti_hdr);        
     end
 

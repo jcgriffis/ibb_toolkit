@@ -125,7 +125,7 @@ if isfield(model_results.cfg, 'perm') && model_results.cfg.perm.write_perm_image
     
     % FWE voxel p-values
     if isfield(model_results.perm, 'fdrp_coeff')
-        stat = get_summary(model_results.coeff) .* (model_results.perm.fdrp_coeff <= model_results.cfg.fwe_thresh);
+        stat = get_summary(model_results.coeff) .* (model_results.perm.fdrp_coeff <= model_results.cfg.fdr_thresh);
         out_name = [prefix '_coeff_vfdr' fdr_thresh '.nii'];
         write_edge_file(model_results.cfg.parcel_table, model_results.cfg.tu_mask, model_results.X_ind, stat, model_results.cfg.direction, out_name);     
     end

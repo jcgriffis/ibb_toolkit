@@ -36,7 +36,7 @@ if cfg.parallel == 1
             warning('off', 'stats:glmfit:IllConditioned');       
             warning('off', 'stats:glmfit:IterationLimit');        
             [~,~,res] = regress(X(:,i).*int_term, [confound_des, X(:,i)]);                            
-            [~,~,stats] = glmfit([res(my_perm), confounds], Y, 'binomial', 'Options', options);
+            [~,~,stats] = glmfit([res(my_perm), X(:,i), confounds], Y, 'binomial', 'Options', options);
             t_perm(i,j) = stats.t(2);
         end
     end
@@ -49,7 +49,7 @@ else
             warning('off', 'stats:glmfit:IllConditioned');       
             warning('off', 'stats:glmfit:IterationLimit');        
             [~,~,res] = regress(X(:,i).*int_term, [confound_des, X(:,i)]);                            
-            [~,~,stats] = glmfit([res(my_perm), confounds], Y, 'binomial', 'Options', options);
+            [~,~,stats] = glmfit([res(my_perm), X(:,i), confounds], Y, 'binomial', 'Options', options);
             t_perm(i,j) = stats.t(2);
         end
     end
