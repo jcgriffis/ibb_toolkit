@@ -186,13 +186,13 @@ if cfg.cross_validation == 1
     elseif strcmp(cfg.cv.cv_type, 'Holdout')
         if cfg.cv.repeats > 1 
             cv_text = [cv_text ' Cross-validation analyses were performed using ' num2str(cfg.cv.repeats) ' repetitions of '...
-                num2str(cfg.cv.holdout) '% holdout cross-validation with repartitioning at each repetition.'];
+                num2str(cfg.cv.holdout .* 100) '% holdout cross-validation (i.e., ' num2str(cfg.cv.holdout .* 100) '% of observations held out as the test set) with repartitioning at each repetition.'];
             if ~isempty(cfg.strat_var)
                 cv_text = [cv_text, ' Train and test partitions were stratified according to ' cfg.strat_name '.'];
             end
         else
-            cv_text = [cv_text ' Cross-validation analyses were performed using '...
-                num2str(cfg.hp_opt.holdout .* 100) 'holdout cross-validation with repartitioning at each repetition.'];
+            cv_text = [cv_text ' Cross-validation analyses were performed using a single '...
+                num2str(cfg.cv.holdout .* 100) '% holdout split (i.e., ' num2str(cfg.cv.holdout .* 100) '% of observations held out as the test set).'];
             if ~isempty(cfg.strat_var)
                 cv_text = [cv_text, ' Train and test partitions were stratified according to ' cfg.strat_name '.'];
             end

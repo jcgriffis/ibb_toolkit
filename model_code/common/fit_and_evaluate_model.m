@@ -122,6 +122,16 @@ rng_seed = {0, 'twister'};
 
 % Run cross-validation if indicated
 if cfg.cross_validation == 1
+    if strcmp(cfg.cv.cv_type, 'Holdout')
+        if ~isfield(cfg.cv, 'holdout') || isempty(cfg.cv.holdout)
+            cfg.cv.holdout = 0.2;
+            warning('cfg.cv.holdout not specified; using a 20% test set for each outer holdout split.');
+        end
+        if cfg.cv.holdout <= 0 || cfg.cv.holdout >= 1
+            error('cfg.cv.holdout must be a proportion between 0 and 1 (e.g., 0.2 for a 20% test set).');
+        end
+        cfg.cv.folds = 1; % one train/test split per repeat
+    end
     if ~contains(cfg.model_spec, {'municorr', 'munilr', 'muniolsr', 'bmunz', 'ttest', 'prop_sub', 'munimnr'})
             run_nested_cv(X, Y, cfg, 0);
         if cfg.cv.permutation == 1

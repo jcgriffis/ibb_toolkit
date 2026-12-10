@@ -24,17 +24,23 @@ for i = 1:cfg.cv.repeats % Loop over CV repeats
         outer_folds = all_partitions{i};
     else % Generate outer folds on first iteration if stacking not desired
         if i == 1
-            if strcmp(cfg.cv.cv_type, 'LOOCV') % Leave-one-out (stratification does not apply)
-                outer_folds = cvpartition(length(Y), 'LeaveOut');
-            elseif ~isempty(cfg.strat_var) % Get groups based on stratification variable and define folds
-                outer_folds = cvpartition(cfg.strat_groups,'KFold', cfg.cv.folds, 'Stratify', true);
-            else % Define folds
-                switch cfg.cv.cv_type
-                    case 'KFold'
+            switch cfg.cv.cv_type
+                case 'LOOCV' % Leave-one-out (stratification does not apply)
+                    outer_folds = cvpartition(length(Y), 'LeaveOut');
+                case 'KFold'
+                    if ~isempty(cfg.strat_var) % Get groups based on stratification variable and define folds
+                        outer_folds = cvpartition(cfg.strat_groups,'KFold', cfg.cv.folds, 'Stratify', true);
+                    else
                         outer_folds = cvpartition(length(Y),'KFold', cfg.cv.folds);
-                    case 'LOOCV'
-                        outer_folds = cvpartition(length(Y), 'LeaveOut');
-                end
+                    end
+                case 'Holdout' % Single train/test split per repeat; cfg.cv.holdout is the test-set proportion
+                    if ~isempty(cfg.strat_var)
+                        outer_folds = cvpartition(cfg.strat_groups,'Holdout', cfg.cv.holdout, 'Stratify', true);
+                    else
+                        outer_folds = cvpartition(length(Y),'Holdout', cfg.cv.holdout);
+                    end
+                otherwise
+                    error(['Unsupported outer cross-validation type: ' cfg.cv.cv_type '. Use ''KFold'', ''LOOCV'', or ''Holdout''.']);
             end
         else % repartition on later iterations
             outer_folds = outer_folds.repartition;

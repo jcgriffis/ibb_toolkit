@@ -9,6 +9,8 @@ disp('Preallocating CV results')
 if strcmp(cfg.cv.cv_type, 'LOOCV')
     cfg.cv.folds = row_x;
     cfg.cv.repeats = 1;
+elseif strcmp(cfg.cv.cv_type, 'Holdout')
+    cfg.cv.folds = 1; % one train/test split per repeat
 end
    
 % Confound regression outputs
