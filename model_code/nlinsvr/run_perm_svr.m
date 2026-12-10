@@ -17,6 +17,7 @@ end
 % Avoid dot indexing in parallel processing
 C = model_results.C;
 gamma = model_results.gamma;
+epsilon = model_results.epsilon;
 kernel = cfg.kernel;
 
 % Standardization
@@ -41,7 +42,8 @@ if cfg.parallel == 1
         while isempty(alpha)
             null_model = fitrsvm(X,perm_Y,'KernelFunction', kernel,...
                 'BoxConstraint', C,...
-                'KernelScale', gamma);
+                'KernelScale', gamma,...
+                'Epsilon', epsilon);
             if isnan(null_model.Bias)
                 alpha = [];
             else
@@ -73,7 +75,8 @@ else
         while isempty(alpha)
             null_model = fitrsvm(X,perm_Y,'KernelFunction', kernel,...
                 'BoxConstraint', C,...
-                'KernelScale', gamma);
+                'KernelScale', gamma,...
+                'Epsilon', epsilon);
             if isnan(null_model.Bias)
                 alpha = [];
             else

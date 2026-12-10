@@ -345,6 +345,9 @@ classdef run_modeling_gui < matlab.apps.AppBase
                     if isfield(cfg, 'lvol')
                         cfg.lvol = cfg.lvol(cfg.missing_inds == 0);
                     end
+                    % Keep subject IDs/row indices aligned with the rows of X and Y
+                    cfg.include_subs = cfg.include_subs(cfg.missing_inds == 0);
+                    cfg.include_inds = cfg.include_inds(cfg.missing_inds == 0);
                     disp([num2str(numel(find(cfg.missing_inds==1))) ' subjects were removed due to missing data for nuisance regressors.']);
                     disp('Removed subjects will have values of 1 in model_results.cfg.missing_inds');
                 end
@@ -415,7 +418,7 @@ classdef run_modeling_gui < matlab.apps.AppBase
                     
                    % Print additional statistics depending on analysis settings
                    if cfg.bootstrap == 1 && cfg.boot.get_cis == 1
-                       disp([num2str(100-(10*cfg.boot.ci_alpha_thresh_model)) '% Bootstrap CIs on R-squared:']);
+                       disp([num2str(100*(1-cfg.boot.ci_alpha_thresh_model)) '% Bootstrap CIs on R-squared:']);
                        disp(['Lower: ' num2str(model_results.boot.r2_ci(1))]);
                        disp(['Upper: ' num2str(model_results.boot.r2_ci(2))]);
                    end
@@ -463,16 +466,16 @@ classdef run_modeling_gui < matlab.apps.AppBase
      
                    % Print additional statistics depending on analysis settings
                    if cfg.bootstrap == 1 && cfg.boot.get_cis == 1
-                       disp([num2str(100-(10*cfg.boot.ci_alpha_thresh_model)) '% Bootstrap CIs on Group -1 Classification Rate:']);
+                       disp([num2str(100*(1-cfg.boot.ci_alpha_thresh_model)) '% Bootstrap CIs on Group -1 Classification Rate:']);
                        disp(['Lower: ' num2str(model_results.boot.classrate_ci(1,1))]);
                        disp(['Upper: ' num2str(model_results.boot.classrate_ci(2,1))]);
-                       disp([num2str(100-(10*cfg.boot.ci_alpha_thresh_model)) '% Bootstrap CIs on Group 1 Classification Rate:']);
+                       disp([num2str(100*(1-cfg.boot.ci_alpha_thresh_model)) '% Bootstrap CIs on Group 1 Classification Rate:']);
                        disp(['Lower: ' num2str(model_results.boot.classrate_ci(1,2))]);
                        disp(['Upper: ' num2str(model_results.boot.classrate_ci(2,2))]);
-                       disp([num2str(100-(10*cfg.boot.ci_alpha_thresh_model)) '% Bootstrap CIs on Overall Classification Rate:']);
+                       disp([num2str(100*(1-cfg.boot.ci_alpha_thresh_model)) '% Bootstrap CIs on Overall Classification Rate:']);
                        disp(['Lower: ' num2str(model_results.boot.classrate_ci(1,3))]);
                        disp(['Upper: ' num2str(model_results.boot.classrate_ci(2,3))]);
-                       disp([num2str(100-(10*cfg.boot.ci_alpha_thresh_model)) '% Bootstrap CIs on ROC Area Under Curve:']);
+                       disp([num2str(100*(1-cfg.boot.ci_alpha_thresh_model)) '% Bootstrap CIs on ROC Area Under Curve:']);
                        disp(['Lower: ' num2str(model_results.boot.roc_auc_ci(1,1))]);
                        disp(['Upper: ' num2str(model_results.boot.roc_auc_ci(2,1))]);                   
                    end

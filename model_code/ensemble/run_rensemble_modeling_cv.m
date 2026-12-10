@@ -11,7 +11,7 @@ if cfg.optimize_hyperparams == 1
 
     % Run optimization
     if iscellstr(cfg.hp_opt.to_optimize)
-        if contains('Method', cfg.hp_opt.to_optimize)
+        if any(strcmp(cfg.hp_opt.to_optimize, 'Method'))
             mdl = fitrensemble(x_train,y_train,'Learners', 'tree',...
                 'OptimizeHyperparameters', cfg.hp_opt.to_optimize,...
                 'HyperparameterOptimizationOptions', model_results.hp_opt);
@@ -19,7 +19,8 @@ if cfg.optimize_hyperparams == 1
         else
             mdl = fitrensemble(x_train,y_train,'Learners', 'tree',...
                 'Method', cfg.method,...
-                'Options', statset('UseParallel',cfg.parallel));
+                'OptimizeHyperparameters', cfg.hp_opt.to_optimize,...
+                'HyperparameterOptimizationOptions', model_results.hp_opt);
         end
     elseif isa(cfg.hp_opt.to_optimize(1), 'optimizableVariable')
         if cfg.hp_opt.to_optimize(1).Optimize == 1

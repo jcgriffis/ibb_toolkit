@@ -4,7 +4,7 @@ function [cv_results] = run_svc_modeling_cv(x_train, y_train, x_test, y_test, i,
 % Joseph Griffis 2023
 
 % Get costs
-S.ClassNames = [-1, 1];
+S.ClassNames = [1, -1];
 S.ClassificationCosts = cfg.cost;
 
 % Set parameters for optimization

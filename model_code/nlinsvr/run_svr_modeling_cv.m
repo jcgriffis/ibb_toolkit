@@ -76,7 +76,7 @@ else
         if ~isfield(cfg, 'C') && ~isfield(cfg, 'gamma')
             mdl = fitrsvm(x_train,y_train, 'KernelFunction', cfg.kernel, 'KernelScale', 'auto', 'ShrinkagePeriod', 1000);
         else
-            mdl = fitrsvm(x_train,y_train, 'KernelFunction', cfg.kernel, 'KernelScale', cfg.C, 'BoxConstraint', cfg.gamma, 'ShrinkagePeriod', 1000);
+            mdl = fitrsvm(x_train,y_train, 'KernelFunction', cfg.kernel, 'KernelScale', cfg.gamma, 'BoxConstraint', cfg.C, 'ShrinkagePeriod', 1000);
         end            
         if isnan(mdl.Bias)
             alpha = [];
