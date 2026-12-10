@@ -9,7 +9,7 @@ tstat = zeros(size(X,2),1);
 
 % Get confounds
 confounds = cfg.confounds;
-int_term = confounds(cfg.int_term);
+int_term = confounds(:, cfg.int_term);
 
 % Parallel processing if indicated
 if cfg.parallel == 1
