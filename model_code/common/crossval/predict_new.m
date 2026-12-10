@@ -13,7 +13,9 @@ if nargin < 3
 end
 
 % Apply DTLVC if done for original model (using total lesion volume when the full matrix is provided)
-full_width = size(X_new,2) ~= length(model_results.X_ind);
+% (if no columns were removed during trimming, the trimmed and full matrices are identical)
+no_trimming = isequal(model_results.X_ind(:)', 1:size(X_new,2));
+full_width = size(X_new,2) ~= length(model_results.X_ind) || no_trimming;
 if model_results.cfg.dtlvc == 1
     if full_width
         lesion_vol = sum(X_new,2);
