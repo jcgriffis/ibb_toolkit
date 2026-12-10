@@ -77,17 +77,16 @@ end
 % With holdout CV, some subjects may never be in a test set; only subjects with
 % at least one out-of-sample prediction are included in these full-sample tests
 if perm_flag == 0
-    cv_results.all.tested = any(~isnan(cv_results.all.pred_y), 2);
-    if any(~cv_results.all.tested)
-        disp([num2str(sum(~cv_results.all.tested)) ' subjects were never in a test set and are excluded from the full-sample cross-validation tests.']);
+    tested = any(~isnan(cv_results.all.pred_y), 2);
+    cv_results.all.tested = tested;
+    if any(~tested)
+        disp([num2str(sum(~tested)) ' subjects were never in a test set and are excluded from the full-sample cross-validation tests.']);
     end
 end
 if cfg.cat_Y == 0 && perm_flag == 0
-    tested = cv_results.all.tested;
     [cv_results.all.corr, cv_results.all.corr_pval] = corr(get_summary(cv_results.all.pred_y(tested,:), 2), cv_results.all.obs_y(tested), 'tail', 'right');
     disp(['Full-sample Cross-Validation Correlation Test: r=' num2str(cv_results.all.corr) ', p=' num2str(cv_results.all.corr_pval)]);
 elseif cfg.cat_Y == 1 && perm_flag == 0
-    tested = cv_results.all.tested;
     cv_results.all.confusion = confusionmat(Y(tested), mode(cv_results.all.pred_y(tested,:),2));
     [~, cv_results.all.fisher_pval, cv_results.all.fisher_stat] = fishertest(cv_results.all.confusion);
     cv_results.all.classrate(1) = cv_results.all.confusion(1,1) ./ (cv_results.all.confusion(1,2) + cv_results.all.confusion(1,1));
