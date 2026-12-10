@@ -88,7 +88,11 @@ end
 % Apply dTLVC to input data if indicated
 if cfg.dtlvc == 1
     disp('Applying direct total lesion volume control...');
-    X = apply_dtlvc(X);
+    if isfield(cfg, 'dtlvc_vol')
+        X = apply_dtlvc(X, cfg.dtlvc_vol); % use total (pre-trimming) lesion volume
+    else
+        X = apply_dtlvc(X);
+    end
 end
 
 % Stratify if indicated
@@ -131,18 +135,16 @@ end
 % Fit explanatory model to full sample (with bootstrapping/permutation testing if indicated)
 if cfg.fit_explanatory_model == 1
     if ~isempty(cfg.confounds)
-        if isfield(cfg, 'confound_opt')
-            if strcmp(cfg.confound_opt, 'regress_both')
-                if ~contains(cfg.model_spec, {'muniolsr', 'munimnr', 'municorr'})
-                    [model_results, X_resid, Y_resid] = fit_explanatory_model(X,Y,model_results,cfg);
-                    model_results.X_resid = X_resid;
-                    model_results.Y_resid = Y_resid;
-                    clear X_resid Y_resid
-                else
-                    [model_results, ~, ~] = fit_explanatory_model(X,Y,model_results,cfg);
-                end
+        if isfield(cfg, 'confound_opt') && strcmp(cfg.confound_opt, 'regress_both')
+            if ~contains(cfg.model_spec, {'muniolsr', 'munimnr', 'municorr'})
+                [model_results, X_resid, Y_resid] = fit_explanatory_model(X,Y,model_results,cfg);
+                model_results.X_resid = X_resid;
+                model_results.Y_resid = Y_resid;
+                clear X_resid Y_resid
+            else
+                [model_results, ~, ~] = fit_explanatory_model(X,Y,model_results,cfg);
             end
-        elseif ~isfield(cfg, 'confound_opt') && cfg.cat_Y == 0
+        elseif cfg.cat_Y == 0
                 [model_results, ~, Y_resid] = fit_explanatory_model(X,Y,model_results,cfg);
                 model_results.Y_resid = Y_resid; 
                 clear Y_resid

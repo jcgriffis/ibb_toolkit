@@ -24,7 +24,9 @@ for i = 1:cfg.cv.repeats % Loop over CV repeats
         outer_folds = all_partitions{i};
     else % Generate outer folds on first iteration if stacking not desired
         if i == 1
-            if ~isempty(cfg.strat_var) % Get groups based on stratification variable and define folds
+            if strcmp(cfg.cv.cv_type, 'LOOCV') % Leave-one-out (stratification does not apply)
+                outer_folds = cvpartition(length(Y), 'LeaveOut');
+            elseif ~isempty(cfg.strat_var) % Get groups based on stratification variable and define folds
                 outer_folds = cvpartition(cfg.strat_groups,'KFold', cfg.cv.folds, 'Stratify', true);
             else % Define folds
                 switch cfg.cv.cv_type
@@ -62,6 +64,13 @@ for i = 1:cfg.cv.repeats % Loop over CV repeats
         x_train = X(train_set==1,:);
         y_train = Y(train_set==1);
         
+        % Confounds used to residualize X (kept aligned with X during permutation testing)
+        if isfield(cfg, 'confounds_x')
+            confounds_x = cfg.confounds_x;
+        else
+            confounds_x = cfg.confounds;
+        end
+
         % Do confound regression if specified
         if cfg.cat_Y == 0 % Only do this for continuous outcomes
             if ~isempty(cfg.confounds) % Confound regression
@@ -90,8 +99,8 @@ for i = 1:cfg.cv.repeats % Loop over CV repeats
                 if isfield(cfg, 'confound_opt')
                     if strcmp(cfg.confound_opt, 'regress_both')
                         disp('Regressing confounds out of X...')
-                        [x_train, coeff_confound_x] = regress_confounds_from_X_cv(x_train, cfg.confounds(train_set,:));
-                        x_pred_confound = [ones(size(x_test,1),1) cfg.confounds(test_set,:)]*coeff_confound_x;
+                        [x_train, coeff_confound_x] = regress_confounds_from_X_cv(x_train, confounds_x(train_set==1,:));
+                        x_pred_confound = [ones(size(x_test,1),1) confounds_x(test_set==1,:)]*coeff_confound_x;
                         x_test = x_test - x_pred_confound;
                         clear x_pred_confound conf_train conf_test Cc Sc  
                         disp('Continuing analysis with X residuals as predictor variables');   
@@ -102,13 +111,13 @@ for i = 1:cfg.cv.repeats % Loop over CV repeats
             if ~isempty(cfg.confounds)
 
                 % Standardize confounds
-                conf_train = cfg.confounds(train_set==1,:);
-                conf_test = cfg.confounds(test_set==1,:);
+                conf_train = confounds_x(train_set==1,:);
+                conf_test = confounds_x(test_set==1,:);
                 [conf_train, Cc, Sc] = normalize(conf_train);
                 conf_test = (conf_test-Cc)./Sc;
                 nan_check = sum(isnan(conf_train),1);
-                conf_train(:, nan_check>0) = cfg.confounds(train_set==1, nan_check>0);
-                conf_test(:, nan_check>0) = cfg.confounds(test_set==1, nan_check>0);
+                conf_train(:, nan_check>0) = confounds_x(train_set==1, nan_check>0);
+                conf_test(:, nan_check>0) = confounds_x(test_set==1, nan_check>0);
 
                 % Regress confounds out of X
                 [x_train, coeff_confound_x] = regress_confounds_from_X_cv(x_train, conf_train);

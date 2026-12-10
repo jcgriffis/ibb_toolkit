@@ -55,7 +55,7 @@ end
 % Confound regression outputs
 if isfield(cfg, 'confounds') && ~isempty(cfg.confounds) % Confound regression
     cv_results.avg.r2_confound = zeros(cfg.cv.repeats, 1);
-    cv_results.r2_confound = zeros(cfg.cv.repeats, cfg.cv.folds);
+    cv_results.r2_confound = NaN(cfg.cv.repeats, cfg.cv.folds);
     cv_results.coeff_confound = zeros(size(cfg.confounds,2)+1,cfg.cv.repeats, cfg.cv.folds);
 end
 
@@ -93,10 +93,11 @@ if cfg.cat_Y == 0
     cv_results.avg.corr = zeros(cfg.cv.repeats, 1);
 
     % Fold-level results
-    cv_results.explained = zeros(cfg.cv.repeats, cfg.cv.folds);
-    cv_results.r2_ss = zeros(cfg.cv.repeats, cfg.cv.folds);
-    cv_results.mse = zeros(cfg.cv.repeats, cfg.cv.folds);
-    cv_results.corr = zeros(cfg.cv.repeats, cfg.cv.folds);
+    % (NaN-initialized so that any fold that is not filled does not bias the summaries)
+    cv_results.explained = NaN(cfg.cv.repeats, cfg.cv.folds);
+    cv_results.r2_ss = NaN(cfg.cv.repeats, cfg.cv.folds);
+    cv_results.mse = NaN(cfg.cv.repeats, cfg.cv.folds);
+    cv_results.corr = NaN(cfg.cv.repeats, cfg.cv.folds);
 
 else
 
@@ -105,8 +106,8 @@ else
     cv_results.avg.roc_auc = zeros(cfg.cv.repeats, 1);
 
     % Fold-level results  
-    cv_results.classrate = zeros(cfg.cv.repeats, cfg.cv.folds, 3);
-    cv_results.roc_auc = zeros(cfg.cv.repeats, cfg.cv.folds);   
-    cv_results.opt_thresh = zeros(cfg.cv.repeats, cfg.cv.folds);
+    cv_results.classrate = NaN(cfg.cv.repeats, cfg.cv.folds, 3);
+    cv_results.roc_auc = NaN(cfg.cv.repeats, cfg.cv.folds);   
+    cv_results.opt_thresh = NaN(cfg.cv.repeats, cfg.cv.folds);
 
 end

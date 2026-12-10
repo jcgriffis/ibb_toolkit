@@ -40,22 +40,26 @@ end
 % Compute p-values
 if cv_results.cfg.cat_Y == 0
     mean_mse = get_summary(cv_results.avg.mse(:));
-    cv_results.perm_pval = (numel(find(mse < mean_mse))+1) ./ (cv_results.cfg.cv.n_perm+1);
+    cv_results.perm_pval = (numel(find(mse <= mean_mse))+1) ./ (cv_results.cfg.cv.n_perm+1);
 elseif cv_results.cfg.cat_Y == 1
     mean_roc_auc = get_summary(cv_results.avg.roc_auc);
-    cv_results.perm_pval = (numel(find(roc_auc > mean_roc_auc))+1) ./ (cv_results.cfg.cv.n_perm+1);
+    cv_results.perm_pval = (numel(find(roc_auc >= mean_roc_auc))+1) ./ (cv_results.cfg.cv.n_perm+1);
 end
 
 % Save p values to CV results
-save('cv_results.mat', 'cv_results', '-append');
+cd(cv_results.cfg.out_dir);
+if isfile('cv_results.mat')
+    save('cv_results.mat', 'cv_results', '-append');
+else
+    save('cv_results.mat', 'cv_results', '-v7.3');
+end
+perm_cv_results = [];
 
 if isfield(cv_results.cfg.cv, 'save_perm_cv_results')
     if cv_results.cfg.cv.save_perm_cv_results == 1
-       if cfg.cat_Y == 0
+       if cv_results.cfg.cat_Y == 0
           perm_cv_results.mse = mse;
        else
-          perm_cv_results.classrate1 = classrate1;
-          perm_cv_results.classrate2 = classrate2;
           perm_cv_results.roc_auc = roc_auc;
        end
        cd(cv_results.cfg.out_dir);

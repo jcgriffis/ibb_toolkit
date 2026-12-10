@@ -270,7 +270,7 @@ classdef run_modeling_gui < matlab.apps.AppBase
             cfg.perm.coeff_cfwe = app.PermApplycFWECheckBox.Value;
 
             % Cross-validation
-            if app.EnableModelStackingCheckBox == 1
+            if app.EnableModelStackingCheckBox.Value == 1
                 cfg.cv.stacked_model = 1;
             else
                 cfg.cv.stacked_model = 0;

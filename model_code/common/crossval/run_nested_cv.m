@@ -27,6 +27,10 @@ elseif perm_flag == 1
         cfg.strat_groups = cfg.strat_groups(perm_order);
     end
     if ~isempty(cfg.confounds)
+        % Confounds used to residualize Y are permuted together with Y (preserving the Y-confound relationship),
+        % whereas confounds used to residualize X stay aligned with X so that X is adjusted exactly as in the
+        % observed analysis
+        cfg.confounds_x = cfg.confounds;
         cfg.confounds = cfg.confounds(perm_order,:);
     end
 

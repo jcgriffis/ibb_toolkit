@@ -27,6 +27,7 @@ end
 model_results.coeff_vfdr_pvals = mafdr(pval, 'BHFDR', true);
 model_results.coeff_vfwe_pvals = bonf_holm(pval, cfg.fwe_thresh);
 model_results.coeff = bmstat;
+model_results.coeff_pvals = pval;
 
 % Run permutations
 if cfg.permutation == 1

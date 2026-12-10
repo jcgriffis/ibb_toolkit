@@ -88,7 +88,7 @@ for i = 1:cfg.cv.repeats % Loop over CV repeats
                 cv_results = run_ols_modeling_cv(x_train, y_train, x_test, y_test, i, j, cfg, cv_results, perm_flag);
                 clear y_test x_test y_test x_train y_train train_set test_set     
             case 'mean'
-                cv_results = get_mean_prediction(x_test, y_test, cfg, cv_results, i, j);
+                cv_results = get_mean_prediction(x_test, y_test, cfg, cv_results, i, j, y_train);
                 clear y_test x_test y_test x_train y_train train_set test_set           
             case 'mean_score'
                 cv_results = get_mean_score_prediction(x_train, y_train, x_test, y_test, cfg, cv_results, i, j);

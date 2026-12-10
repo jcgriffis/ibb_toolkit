@@ -66,13 +66,18 @@ if cfg.optimize_hyperparams == 1
     end
 else
 
+    % Fixed hyper-parameters (any of C/gamma not supplied in cfg use the MATLAB defaults; kernel scale defaults to 'auto')
+    fixed_args = {'KernelScale', 'auto'};
+    if isfield(cfg, 'gamma') && ~isempty(cfg.gamma)
+        fixed_args = {'KernelScale', cfg.gamma};
+    end
+    if isfield(cfg, 'C') && ~isempty(cfg.C)
+        fixed_args = [fixed_args, {'BoxConstraint', cfg.C}];
+    end
+
     alpha = []; % sometimes model returns empty results despite convergence
     while isempty(alpha)
-        if ~isfield(cfg, 'C') && ~isfield(cfg, 'gamma')
-            mdl_final = fitrsvm(X,Y,'KernelFunction', cfg.kernel, 'kernelScale', 'auto', 'ShrinkagePeriod', 1000);
-        elseif isfield(cfg, 'C') && isfield(cfg, 'gamma')
-            mdl_final = fitrsvm(X,Y,'KernelFunction', cfg.kernel, 'kernelScale', cfg.gamma, 'BoxConstraint', cfg.C, 'ShrinkagePeriod', 1000);
-        end            
+        mdl_final = fitrsvm(X,Y,'KernelFunction', cfg.kernel, fixed_args{:}, 'ShrinkagePeriod', 1000);
         if isnan(mdl_final.Bias)
             alpha = [];
         else

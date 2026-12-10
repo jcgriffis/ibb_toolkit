@@ -10,64 +10,46 @@ else
     options = statset('UseParallel', false); % no parallel processing
 end
 
-%%% Specify jack-knife analysis parameters based on modeling approach
+% Return variables to original scale if relevant (the jack-knife function re-applies standardization
+% within each leave-one-out sample, as done for bootstrapping)
+if isfield(model_results, 'Cx')
+    X = (X .* model_results.Sx) + model_results.Cx;
+end      
+if isfield(model_results, 'Cy')
+    Y = (Y .* model_results.Sy) + model_results.Cy;
+end
+
+% Standardization options
+if cfg.standardize > 0 && ~isfield(cfg, 'standardize_method')
+    cfg.standardize_method = 'zscore';
+    cfg.standardize_type = 'std';
+elseif cfg.standardize > 0 && isfield(cfg, 'standardize_method')
+    if strcmp(cfg.standardize_method, 'range') && ~isfield(cfg, 'standardize_type')
+        cfg.standardize_type = [0,1];
+    elseif strcmp(cfg.standardize_method, 'zscore') && ~isfield(cfg, 'standardize_type')
+        cfg.standardize_type = 'std';
+    end
+elseif cfg.standardize == 0 
+    cfg.standardize_method = [];
+    cfg.standardize_type = [];
+end
+
+%%% Specify jack-knife analysis parameters based on modeling approach (same functions as for bootstrapping)
 switch cfg.model_spec
     case 'plsr'
-        opt_k = model_results.opt_k; % Optimized component number
-        jackfun = @(IV,DV) run_boot_plsr(IV,DV,opt_k); 
+        jackfun = @(IV,DV) run_boot_plsr(IV,DV,model_results.opt_k,cfg.standardize, cfg.standardize_method, cfg.standardize_type); 
     case 'pls_da'
-        opt_k = model_results.opt_k; % Optimized component number
-        jackfun = @(IV,DV) run_boot_plsda(IV,DV,opt_k); 
+        jackfun = @(IV,DV) run_boot_plsda(IV,DV, model_results.opt_k, cfg.cost, cfg.standardize, cfg.standardize_method, cfg.standardize_type); 
     case {'ridge', 'lasso', 'rlinsvr'}
-        reg_type = cfg.reg_type;
-        lambda = model_results.Lambda;
-        learner = cfg.learner;       
-        if strcmp(learner, 'svm') == 1
-            learner = 1;
-        else
-            learner = 0;
-        end
-        if strcmp(reg_type, 'lasso') == 1
-            reg_type = 1;
-        else
-            reg_type = 0;
-        end
-        jackfun = @(IV, DV) run_boot_regmdl(IV, DV, lambda, learner, reg_type); 
+        jackfun = @(IV, DV) run_boot_regmdl(IV, DV, model_results.Lambda, cfg.learner, cfg.reg_type, cfg.standardize, cfg.standardize_method, cfg.standardize_type); 
     case {'logistic_ridge', 'logistic_lasso', 'rlinsvc'}
-        reg_type = cfg.reg_type;
-        lambda = model_results.Lambda;
-        learner = cfg.learner;       
-        if strcmp(learner, 'svm') == 1
-            learner = 1;
-        else
-            learner = 0;
-        end
-        if strcmp(reg_type, 'lasso') == 1
-            reg_type = 1;
-        else
-            reg_type = 0;
-        end
-        jackfun = @(IV, DV) run_boot_classmdl(IV, DV, lambda, learner, reg_type);
+        jackfun = @(IV, DV) run_boot_classmdl(IV, DV, model_results.Lambda, cfg.learner, cfg.reg_type, cfg.cost, cfg.standardize, cfg.standardize_method, cfg.standardize_type);
     case {'linsvr', 'kernsvr'}
-        C = model_results.C;
-        gamma = model_results.gamma;
-        epsilon = model_results.epsilon;
-        standardize = 0;
-        if strcmp(cfg.kernel, 'linear') == 1
-            kernel = 0;
-        elseif strcmp(cfg.kernel, 'rbf') == 1
-            kernel = 1;
-        end        
-        jackfun = @(IV,DV) run_boot_svr(IV,DV,C,gamma,epsilon,kernel,standardize); 
+        jackfun = @(IV,DV) run_boot_svr(IV,DV,model_results.C,model_results.gamma,cfg.kernel,model_results.epsilon,cfg.standardize,cfg.standardize_method, cfg.standardize_type); 
     case {'linsvc', 'kernsvc'}
-        C = model_results.C;
-        gamma = model_results.gamma;
-        if strcmp(cfg.kernel, 'linear') == 1
-            kernel = 0;
-        elseif strcmp(cfg.kernel, 'rbf') == 1
-            kernel = 1;
-        end
-        jackfun = @(IV,DV) run_boot_svc(IV,DV,C,gamma,kernel);
+        jackfun = @(IV,DV) run_boot_svc(IV,DV,model_results.C,model_results.gamma,cfg.kernel,cfg.standardize,cfg.cost,cfg.standardize_method,cfg.standardize_type);
+    otherwise
+        error(['Jack-knife analysis is not supported for model_spec = ' cfg.model_spec]);
 end
                 
 % Get jack-knife estimates
@@ -77,7 +59,7 @@ jackstat = jackknife(jackfun,X,Y,'Options',options);
 if cfg.cat_Y == 0
     jackstat = jackstat(:,2:end); % drop the statistic for r-squared
 elseif cfg.cat_Y == 1
-    jackstat = jackstat(:,4:end); % drop the statistics for classification accuracy
+    jackstat = jackstat(:,5:end); % drop the statistics for classification accuracy (3) and ROC AUC (1)
 end
 
 % Compute jack-knife t-statistics and p-values
