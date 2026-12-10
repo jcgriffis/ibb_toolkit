@@ -26,7 +26,24 @@ if any(bad_y)
             end
         end
     end
+
+    % Pre-defined CV partitions (n_subjects x repeats x folds) must stay aligned with the remaining rows
+    if isfield(cfg, 'cv') && isfield(cfg.cv, 'partitions')
+        part_fields = {'train_set', 'test_set'};
+        for f = 1:numel(part_fields)
+            if isfield(cfg.cv.partitions, part_fields{f})
+                part = cfg.cv.partitions.(part_fields{f});
+                if size(part,1) ~= numel(keep)
+                    error(['cfg.cv.partitions.' part_fields{f} ' has ' num2str(size(part,1)) ' rows but there are ' num2str(numel(keep)) ' subjects; cannot remove subjects with missing response data.']);
+                end
+                cfg.cv.partitions.(part_fields{f}) = part(keep,:,:);
+            end
+        end
+    end
 end
+
+% Record which of the input subjects were removed for missing/infinite response data
+cfg.nan_y_inds = bad_y;
 
 if ~strcmp(cfg.model_spec, 'olsr')
     % Set any NaN or Inf data to 0
