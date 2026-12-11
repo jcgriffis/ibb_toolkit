@@ -14,7 +14,7 @@ if ~strcmp(model_results.cfg.model_spec, 'prop_sub')
     if strcmp(model_results.cfg.model_spec, 'municorr')
         nifti_out(:) = 0;
         nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = model_results.coeff;
-        niftiwrite(nifti_out, 'corr_map_unthresh', nifti_hdr);     
+        write_nifti_output(nifti_out, 'corr_map_unthresh', nifti_hdr, model_results.cfg);     
     end
     
     % Unthresholded t-statistic map
@@ -28,17 +28,17 @@ if ~strcmp(model_results.cfg.model_spec, 'prop_sub')
         stat_name = 'tstat';
     end
     nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = model_results.tstat;
-    niftiwrite(nifti_out, [stat_name '_map_unthresh'], nifti_hdr);    
+    write_nifti_output(nifti_out, [stat_name '_map_unthresh'], nifti_hdr, model_results.cfg);    
     
     % FWE results for theoretical p-values
     if isfield(model_results, 'coeff_vfwe_pvals')
         nifti_out(:) = 0;
         nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = model_results.tstat .* (model_results.coeff_vfwe_pvals < model_results.cfg.fwe_thresh);
-        niftiwrite(nifti_out, [stat_name '_vfwe' fwe_thresh '.nii'], nifti_hdr);
+        write_nifti_output(nifti_out, [stat_name '_vfwe' fwe_thresh '.nii'], nifti_hdr, model_results.cfg);
         if ~strcmp(model_results.cfg.model_spec, 'munilr') && ~strcmp(model_results.cfg.model_spec, 'muniolsr') && ~strcmp(model_results.cfg.model_spec, 'bmunz') && ~strcmp(model_results.cfg.model_spec, 'ttest') && ~strcmp(model_results.cfg.model_spec, 'munimnr')
             nifti_out(:) = 0;
             nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = model_results.coeff .* (model_results.coeff_vfwe_pvals < model_results.cfg.fwe_thresh);
-            niftiwrite(nifti_out, ['coeff_vfwe' fwe_thresh '.nii'], nifti_hdr);      
+            write_nifti_output(nifti_out, ['coeff_vfwe' fwe_thresh '.nii'], nifti_hdr, model_results.cfg);      
         end
     end
     
@@ -46,11 +46,11 @@ if ~strcmp(model_results.cfg.model_spec, 'prop_sub')
     if isfield(model_results, 'coeff_vfdr_pvals')
         nifti_out(:) = 0;
         nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = model_results.tstat .* (model_results.coeff_vfdr_pvals < model_results.cfg.fdr_thresh);
-        niftiwrite(nifti_out, [stat_name '_vfdr' fdr_thresh '.nii'], nifti_hdr);
+        write_nifti_output(nifti_out, [stat_name '_vfdr' fdr_thresh '.nii'], nifti_hdr, model_results.cfg);
         if ~strcmp(model_results.cfg.model_spec, 'munilr') && ~strcmp(model_results.cfg.model_spec, 'muniolsr') && ~strcmp(model_results.cfg.model_spec, 'bmunz') && ~strcmp(model_results.cfg.model_spec, 'ttest')  && ~strcmp(model_results.cfg.model_spec, 'munimnr')
             nifti_out(:) = 0;
             nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = model_results.coeff .* (model_results.coeff_vfdr_pvals < model_results.cfg.fdr_thresh);
-            niftiwrite(nifti_out, ['coeff_vfdr' fdr_thresh '.nii'], nifti_hdr);   
+            write_nifti_output(nifti_out, ['coeff_vfdr' fdr_thresh '.nii'], nifti_hdr, model_results.cfg);   
         end
     end
     
@@ -66,11 +66,11 @@ if ~strcmp(model_results.cfg.model_spec, 'prop_sub')
             if model_results.cfg.perm.write_uncorrected_images == 1 && isfield(model_results.perm, 'p_coeff')
                 nifti_out(:) = 0;
                 nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = model_results.tstat .* (model_results.perm.p_coeff < model_results.cfg.unc_thresh);
-                niftiwrite(nifti_out, [stat_name '_uncp' unc_thresh '.nii'], nifti_hdr);
+                write_nifti_output(nifti_out, [stat_name '_uncp' unc_thresh '.nii'], nifti_hdr, model_results.cfg);
                 nifti_out(:) = 0;
                 if ~strcmp(model_results.cfg.model_spec, 'munilr') && ~strcmp(model_results.cfg.model_spec, 'bmunz') && ~strcmp(model_results.cfg.model_spec, 'ttest') && ~strcmp(model_results.cfg.model_spec, 'munimnr')
                     nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = model_results.coeff .* (model_results.perm.p_coeff < model_results.cfg.unc_thresh);
-                    niftiwrite(nifti_out, ['coeff_uncp' unc_thresh '.nii'], nifti_hdr);        
+                    write_nifti_output(nifti_out, ['coeff_uncp' unc_thresh '.nii'], nifti_hdr, model_results.cfg);        
                 end
             end
         
@@ -78,11 +78,11 @@ if ~strcmp(model_results.cfg.model_spec, 'prop_sub')
             if isfield(model_results.perm, 'fwep_coeff')
                 nifti_out(:) = 0;
                 nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = model_results.tstat .* (model_results.perm.fwep_coeff < model_results.cfg.fwe_thresh);
-                niftiwrite(nifti_out, [stat_name '_vfwe' fwe_thresh '.nii'], nifti_hdr);
+                write_nifti_output(nifti_out, [stat_name '_vfwe' fwe_thresh '.nii'], nifti_hdr, model_results.cfg);
                 nifti_out(:) = 0;
                 if ~strcmp(model_results.cfg.model_spec, 'munilr') && ~strcmp(model_results.cfg.model_spec, 'bmunz') && ~strcmp(model_results.cfg.model_spec, 'ttest') && ~strcmp(model_results.cfg.model_spec, 'munimnr')
                     nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = model_results.coeff .* (model_results.perm.fwep_coeff < model_results.cfg.fwe_thresh);
-                    niftiwrite(nifti_out, ['coeff_vfwe' fwe_thresh '.nii'], nifti_hdr);        
+                    write_nifti_output(nifti_out, ['coeff_vfwe' fwe_thresh '.nii'], nifti_hdr, model_results.cfg);        
                 end
             end
             
@@ -90,11 +90,11 @@ if ~strcmp(model_results.cfg.model_spec, 'prop_sub')
             if isfield(model_results.perm, 'fdrp_coeff')
                 nifti_out(:) = 0;
                 nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = model_results.tstat .* (model_results.perm.fdrp_coeff < model_results.cfg.fdr_thresh);
-                niftiwrite(nifti_out, [stat_name '_vfdr' fdr_thresh '.nii'], nifti_hdr);
+                write_nifti_output(nifti_out, [stat_name '_vfdr' fdr_thresh '.nii'], nifti_hdr, model_results.cfg);
                 nifti_out(:) = 0;
                 if ~strcmp(model_results.cfg.model_spec, 'munilr') && ~strcmp(model_results.cfg.model_spec, 'muniolsr') && ~strcmp(model_results.cfg.model_spec, 'bmunz') && ~strcmp(model_results.cfg.model_spec, 'ttest')  && ~strcmp(model_results.cfg.model_spec, 'munimnr')
                     nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = model_results.coeff .* (model_results.perm.fdrp_coeff < model_results.cfg.fdr_thresh);
-                    niftiwrite(nifti_out, ['coeff_vfdr' fdr_thresh '.nii'], nifti_hdr);        
+                    write_nifti_output(nifti_out, ['coeff_vfdr' fdr_thresh '.nii'], nifti_hdr, model_results.cfg);        
                 end
             end
         
@@ -113,6 +113,17 @@ if ~strcmp(model_results.cfg.model_spec, 'prop_sub')
                     crit_vals = fieldnames(model_results.perm.cfwe);    
                     for i = 1:length(crit_vals)
                         crit = model_results.perm.cfwe.(crit_vals{i});                          
+                        if any(strcmp(model_results.cfg.model_spec, {'ttest', 'munilr', 'muniolsr', 'munimnr'}))
+                            out_name = ['tstat_fwe' fwe_thresh '_v' crit_vals{i}];
+                        elseif strcmp(model_results.cfg.model_spec, 'bmunz')
+                            out_name = ['bmstat_fwe' fwe_thresh '_v' crit_vals{i}];
+                        else
+                            out_name = ['coeff_fwe' fwe_thresh '_v' crit_vals{i}];
+                        end
+                        if ~isfinite(crit) % no valid threshold (e.g., v exceeds the number of voxels): write a text file instead of a map that would pass every voxel
+                            write_no_crit_val_file(out_name, crit_vals{i}, model_results.cfg.fwe_thresh);
+                            continue
+                        end
                         coeff_thresh = model_results.tstat;
                         if isfield(model_results.perm, 'tail') && strcmp(model_results.perm.tail, 'right')
                             coeff_thresh(coeff_thresh <= crit) = 0; % one-sided (positive) test
@@ -124,13 +135,7 @@ if ~strcmp(model_results.cfg.model_spec, 'prop_sub')
                         my_coeff = model_results.coeff .* (coeff_thresh ~= 0);
                         nifti_out(:) = 0;
                         nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = my_coeff;
-                        if strcmp(model_results.cfg.model_spec, 'ttest') || strcmp(model_results.cfg.model_spec, 'munilr') || strcmp(model_results.cfg.model_spec, 'muniolsr') || strcmp(model_results.cfg.model_spec, 'munimnr')
-                            niftiwrite(nifti_out, ['tstat_fwe' fwe_thresh '_v' crit_vals{i}], nifti_hdr);   
-                        elseif strcmp(model_results.cfg.model_spec, 'bmunz')
-                            niftiwrite(nifti_out, ['bmstat_fwe' fwe_thresh '_v' crit_vals{i}], nifti_hdr);   
-                        else
-                            niftiwrite(nifti_out, ['coeff_fwe' fwe_thresh '_v' crit_vals{i}], nifti_hdr);
-                        end
+                        write_nifti_output(nifti_out, out_name, nifti_hdr, model_results.cfg);
                     end
                 end
             end
@@ -142,17 +147,17 @@ else
     % Propotional overlap for group 0
     nifti_out(:) = 0;
     nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = model_results.overlap_g0;
-    niftiwrite(nifti_out, 'prop_overlap_g0', nifti_hdr);     
+    write_nifti_output(nifti_out, 'prop_overlap_g0', nifti_hdr, model_results.cfg);     
 
     % Propotional overlap for group 1
     nifti_out(:) = 0;
     nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = model_results.overlap_g1;
-    niftiwrite(nifti_out, 'prop_overlap_g1', nifti_hdr);     
+    write_nifti_output(nifti_out, 'prop_overlap_g1', nifti_hdr, model_results.cfg);     
 
     % Proportional subtraction
     nifti_out(:) = 0;
     nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = model_results.g1_minus_g0;
-    niftiwrite(nifti_out, 'prop_sub_g1_minus_g0', nifti_hdr);      
+    write_nifti_output(nifti_out, 'prop_sub_g1_minus_g0', nifti_hdr, model_results.cfg);      
 
     if model_results.cfg.permutation == 1
 
@@ -173,12 +178,16 @@ else
                 crit_vals = fieldnames(model_results.perm.cfwe);    
                 for i = 1:length(crit_vals)
                     crit = model_results.perm.cfwe.(crit_vals{i});                          
+                    if ~isfinite(crit) % no valid threshold (e.g., v exceeds the number of voxels): write a text file instead of a map that would pass every voxel
+                        write_no_crit_val_file(['diff_fwe' fwe_thresh '_v' crit_vals{i}], crit_vals{i}, model_results.cfg.fwe_thresh);
+                        continue
+                    end
                     coeff_thresh = model_results.g1_minus_g0;
                     coeff_thresh(abs(coeff_thresh) <= crit) = 0;
                     my_coeff = model_results.coeff .* (coeff_thresh ~= 0);
                     nifti_out(:) = 0;
                     nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = my_coeff;
-                    niftiwrite(nifti_out, ['diff_fwe' fwe_thresh '_v' crit_vals{i}], nifti_hdr);                    
+                    write_nifti_output(nifti_out, ['diff_fwe' fwe_thresh '_v' crit_vals{i}], nifti_hdr, model_results.cfg);                    
                 end
             end
         end

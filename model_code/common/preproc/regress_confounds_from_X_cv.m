@@ -1,12 +1,12 @@
 function [X, b] = regress_confounds_from_X_cv(X, confounds)
 
-b = zeros(size(X,2),size(confounds,2)+1)';
-for i = 1:size(X,2)
-    b(:,i) = regress(X(:,i), [ones(size(X,1),1), confounds]);
-    x_pred = [ones(size(X,1), 1) confounds]*b(:,i); % get fitted Y
+% Regress confound variables (plus an intercept) out of each column of X
+% Returns X residuals and the regression coefficients (b; [intercept; confounds] x columns of X)
+% All columns of X are handled in a single least-squares solve (equivalent to calling regress per column)
+% Joseph Griffis 2023
 
-    % Get Y residuals
-    X(:,i) = X(:,i)-x_pred; 
-end
+des = [ones(size(X,1),1), confounds];
+b = des \ X;
+X = X - des*b; % residuals
 
 end

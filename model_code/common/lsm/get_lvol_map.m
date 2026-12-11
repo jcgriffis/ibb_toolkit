@@ -24,6 +24,6 @@ nifti_out = single(nifti_out);
 % Write out map
 nifti_out(:) = 0;
 nifti_out(cfg.mask_inds(X_inc_ind)) = lvol_map;
-niftiwrite(nifti_out, 'lesion_volume_corr_map', nifti_hdr); 
+write_nifti_output(nifti_out, 'lesion_volume_corr_map', nifti_hdr, cfg); 
 
 end

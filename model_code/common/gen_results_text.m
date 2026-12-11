@@ -90,9 +90,15 @@ switch cfg.model_spec
                     model_results.tstat = model_results.coeff;
                 end
                 for i = 1:length(crit_val)
-                    n_survive = numel(find(abs(model_results.tstat) > model_results.perm.cfwe.(crit_val(i))));
+                    crit_i = model_results.perm.cfwe.(crit_val(i));
                     v_thresh = strsplit(crit_val(i), '_');
-                    result_text = [result_text, 'For the continuous FWE analyses, the number of surviving voxels at each voxel count threshold (v) was evaluated. At a critical voxel threshold of v=' num2str(v_thresh{end}) ', ' num2str(n_survive) ' voxels survived thresholding. '];
+                    if ~isfinite(crit_i)
+                        % No valid critical value (v exceeds the number of voxels with a defined statistic)
+                        result_text = [result_text, 'For the continuous FWE analyses, the number of surviving voxels at each voxel count threshold (v) was evaluated. At a critical voxel threshold of v=' num2str(v_thresh{end}) ', no valid critical value could be obtained because v exceeds the number of voxels with a defined test statistic, so no voxels were thresholded at this level. '];
+                    else
+                        n_survive = numel(find(abs(model_results.tstat) > crit_i));
+                        result_text = [result_text, 'For the continuous FWE analyses, the number of surviving voxels at each voxel count threshold (v) was evaluated. At a critical voxel threshold of v=' num2str(v_thresh{end}) ', ' num2str(n_survive) ' voxels survived thresholding. '];
+                    end
                 end
             end
         end                   

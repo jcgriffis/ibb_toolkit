@@ -31,10 +31,10 @@ if cfg.perm.coeff_p == 1
         model_results.perm.p_coeff = get_perm_beta_pvals(model_results.tstat, perm_coeff, cfg.perm.n_perm, tail);            
     end        
     if cfg.perm.coeff_fwe == 1
-        model_results.perm.fwep_coeff = bonf_holm(model_results.perm.p_coeff);
+        model_results.perm.fwep_coeff = correct_pvals(model_results.perm.p_coeff, 'fwe');
     end
     if cfg.perm.coeff_fdr == 1
-        model_results.perm.fdrp_coeff = mafdr(model_results.perm.p_coeff, 'BHFDR', true);
+        model_results.perm.fdrp_coeff = correct_pvals(model_results.perm.p_coeff, 'fdr');
     end
 end
 

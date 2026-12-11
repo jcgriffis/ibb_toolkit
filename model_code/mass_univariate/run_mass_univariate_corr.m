@@ -18,8 +18,8 @@ else
 end
 
 % Correct voxel-level p-values if indicated
-model_results.coeff_vfwe_pvals = bonf_holm(model_results.coeff_pvals);
-model_results.coeff_vfdr_pvals = mafdr(model_results.coeff_pvals, 'BHFDR', true);
+model_results.coeff_vfwe_pvals = correct_pvals(model_results.coeff_pvals, 'fwe');
+model_results.coeff_vfdr_pvals = correct_pvals(model_results.coeff_pvals, 'fdr');
 
 % Get t-statistics
 if isempty(cfg.confounds)

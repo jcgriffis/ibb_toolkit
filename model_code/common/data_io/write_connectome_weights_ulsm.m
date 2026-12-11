@@ -113,6 +113,10 @@ if ~strcmp(model_results.cfg.model_spec, 'prop_sub')
                 crit_vals = fieldnames(model_results.perm.cfwe);    
                 for i = 1:length(crit_vals)
                     crit = model_results.perm.cfwe.(crit_vals{i});                          
+                    if ~isfinite(crit) % no valid threshold (e.g., v exceeds the number of connections): write a text file instead of a map that would pass every connection
+                        write_no_crit_val_file(['coeff_fwe' fwe_thresh '_v' crit_vals{i}], crit_vals{i}, model_results.cfg.fwe_thresh, 'connections');
+                        continue
+                    end
                     coeff_thresh = model_results.tstat;
                     coeff_thresh(abs(coeff_thresh) <= crit) = 0;
                     my_coeff = model_results.coeff .* (coeff_thresh ~= 0);
@@ -157,6 +161,10 @@ else
             crit_vals = fieldnames(model_results.perm.cfwe);    
             for i = 1:length(crit_vals)
                 crit = model_results.perm.cfwe.(crit_vals{i});                          
+                if ~isfinite(crit) % no valid threshold (e.g., v exceeds the number of connections): write a text file instead of a map that would pass every connection
+                    write_no_crit_val_file(['diff_fwe' fwe_thresh '_v' crit_vals{i}], crit_vals{i}, model_results.cfg.fwe_thresh, 'connections');
+                    continue
+                end
                 coeff_thresh = model_results.g1_minus_g0;
                 coeff_thresh(abs(coeff_thresh) <= crit) = 0;
                 my_coeff = model_results.g1_minus_g0 .* (coeff_thresh ~= 0);

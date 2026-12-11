@@ -1,5 +1,7 @@
-function [o]=approxbrunnermunzel(x, y, sidedness)
+function [o]=approxbrunnermunzel(x, y, sidedness, verbose)
 % sidedness = 1 -> two sided; = 2 -> greater ; = 3 -> less
+% verbose (optional, default false): print the test results to the command window
+%   (printing is off by default because this function is called once per voxel per permutation)
 % ported from
 % https://github.com/toshi-ara/brunnermunzel/blob/master/src/bm_test.f
 
@@ -51,10 +53,12 @@ else                        % overlapped data
 end
 o.pval=pval; o.stat=stat_;o.df=df;o.pst=pst;o.se=se;o.ci=ci;
 % text output
+if nargin > 3 && verbose
 fprintf(1,'\n Brunner-Munzel Test Statistic = %f, df = %f, p-value = %f',stat_, df, pval)
 fprintf(1,'\n sample estimates of P(X<Y)+.5*P(X=Y): %f', pst)
 fprintf(1,'\n 95 percent confidence interval: %f, %f',ci)
 fprintf(1,'\n');
+end
 return;
 
 function [stat_, df, se] = calc_stat(nx, ny, rkx, rky, rkxy, mx, my)

@@ -20,10 +20,10 @@ clear p_boot z_stats
 
 % Do multiple comparisons correction
 if cfg.boot.coeff_fdr == 1
-    model_results.boot.fdrp_coeff = mafdr(model_results.boot.p_coeff, 'BHFDR', true);
+    model_results.boot.fdrp_coeff = correct_pvals(model_results.boot.p_coeff, 'fdr');
 end
 if cfg.boot.coeff_fwe == 1
-    model_results.boot.fwep_coeff = bonf_holm(model_results.boot.p_coeff);
+    model_results.boot.fwep_coeff = correct_pvals(model_results.boot.p_coeff, 'fwe');
 end
 
 end
