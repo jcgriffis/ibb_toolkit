@@ -1,4 +1,4 @@
-function [tstat, pval, df] = mass_uni_ols_tstats(X, Y, confounds, int_term)
+function [tstat, pval, df] = mass_uni_ols_tstats(X, Y, confounds, int_term, P)
 
 % Vectorized mass-univariate OLS t-statistics
 %
@@ -16,6 +16,8 @@ function [tstat, pval, df] = mass_uni_ols_tstats(X, Y, confounds, int_term)
 %   Y         - n_obs x n_y outcome matrix (e.g., observed Y or a block of permuted Y's)
 %   confounds - n_obs x n_conf nuisance covariates (can be empty)
 %   int_term  - (optional) n_obs x 1 variable multiplied with X to form the interaction term
+%   P         - (optional) output of mass_uni_ols_prep(X, confounds, int_term); pass it when calling this
+%               function repeatedly with the same X (e.g., for blocks of permutations) to avoid recomputing it
 %
 % Outputs:
 %   tstat - n_vox x n_y t-statistics (NaN where the predictor of interest is collinear with the nuisance terms)
@@ -30,42 +32,28 @@ end
 if nargin < 4
     int_term = [];
 end
-
-n = size(X,1);
-
-% Orthonormal basis for the nuisance design (intercept + confounds); orth() handles rank-deficient confounds
-Q = orth([ones(n,1), confounds]);
-
-% Residualize predictors and outcomes on the nuisance design
-Xr = X - Q*(Q'*X);
-Yr = Y - Q*(Q'*Y);
-syy = sum(Yr.^2, 1); % 1 x n_y
-
-if isempty(int_term)
-    W = Xr;          % predictor of interest
-    rss = syy;       % residual SS before removing the predictor of interest
-    n_terms = 1;
-    x_ss_raw = sum(X.^2, 1);
-else
-    % Residualize the interaction term on the nuisance design and on the voxel main effect
-    Wraw = X .* int_term(:);
-    W = Wraw - Q*(Q'*Wraw);
-    sxx = sum(Xr.^2, 1);
-    sxx(sxx <= 1e-10 .* max(sum(X.^2, 1), realmin)) = Inf; % voxel main effect (numerically) fully explained by nuisance terms
-    W = W - Xr .* (sum(Xr.*W, 1) ./ sxx);
-    rss = syy - ((Xr'*Yr).^2) ./ sxx'; % remove the voxel main effect from the residual SS
-    n_terms = 2;
-    x_ss_raw = sum(Wraw.^2, 1);
+if nargin < 5 || isempty(P)
+    P = mass_uni_ols_prep(X, confounds, int_term);
 end
 
-sww = sum(W.^2, 1)';            % n_vox x 1
-num = W'*Yr;                    % n_vox x n_y
-df = n - size(Q,2) - n_terms;
-rss = max(rss - (num.^2) ./ sww, 0);
-tstat = num ./ sqrt((rss ./ df) .* sww);
+% Residualize outcomes on the nuisance design
+Yr = Y - P.Q*(P.Q'*Y);
+syy = sum(Yr.^2, 1); % 1 x n_y
+
+% Residual SS of the reduced model (all terms except the predictor of interest)
+if P.n_terms == 1
+    rss = syy;
+else
+    rss = syy - ((P.Xr'*Yr).^2) ./ P.sxx'; % remove the voxel main effect
+end
+
+num = P.W'*Yr;                  % n_vox x n_y
+df = P.df;
+rss = max(rss - (num.^2) ./ P.sww, 0);
+tstat = num ./ sqrt((rss ./ df) .* P.sww);
 
 % Predictor of interest is (numerically) collinear with nuisance terms -> undefined statistic (as with glmfit)
-tstat(sww <= 1e-10 .* max(x_ss_raw', realmin), :) = NaN;
+tstat(P.bad_vox, :) = NaN;
 
 if nargout > 1
     pval = 2 * tcdf(-abs(tstat), df);

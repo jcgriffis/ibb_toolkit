@@ -27,9 +27,12 @@ end
 % Permutation orders (generated up front so results are reproducible for a given seed)
 perm_order = get_perm_orders(n_obs, n_perm);
 
-% Nuisance design (orthonormal basis for intercept + confounds)
-Q = orth([ones(n_obs,1), confounds]);
-Xr = X - Q*(Q'*X); % voxel residuals on nuisance terms (identical to regress residuals)
+% Parts of the model that depend only on X and the nuisance terms (computed once and re-used for all
+% permutations): nuisance basis Q, voxel residuals Xr, and the predictor of interest W residualized on
+% all other terms (see mass_uni_ols_prep)
+P = mass_uni_ols_prep(X, confounds, int_term);
+Q = P.Q;
+Xr = P.Xr;
 
 disp(['Running ' num2str(n_perm) ' permutations for ' num2str(n_vox) ' voxels...'])
 
@@ -44,22 +47,19 @@ switch family
             % Freedman-Lane: permute residuals of Y from the reduced (confound-only) model
             Yr = Y - Q*(Q'*Y);
             for b = 1:numel(blocks)
-                t_perm(:, blocks{b}) = mass_uni_ols_tstats(X, reshape(Yr(perm_order(:, blocks{b})), n_obs, []), confounds);
+                t_perm(:, blocks{b}) = mass_uni_ols_tstats(X, reshape(Yr(perm_order(:, blocks{b})), n_obs, []), confounds, [], P);
             end
         else
             % Freedman-Lane for interaction: residuals of Y from the reduced model (confounds + voxel main effect)
             % are voxel-specific, so the t-statistics are computed directly here
-            sxx = sum(Xr.^2, 1);
-            sxx(sxx <= 1e-10 .* max(sum(X.^2, 1), realmin)) = Inf; % voxel main effect (numerically) explained by nuisance terms
+            sxx = P.sxx;
+            W = P.W;                             % interaction residualized on nuisance terms and voxel main effect
+            sww = P.sww';
+            df = P.df;
+            bad_vox = P.bad_vox';
             Yr = Y - Q*(Q'*Y);
             R = Yr - Xr .* ((Yr'*Xr) ./ sxx);    % n_obs x n_vox reduced-model residuals
             ssr = sum(R.^2, 1);                  % permutation invariant
-            Wraw = X .* int_term;
-            W = Wraw - Q*(Q'*Wraw);
-            W = W - Xr .* (sum(Xr.*W, 1) ./ sxx); % interaction residualized on nuisance terms and voxel main effect
-            sww = sum(W.^2, 1);
-            df = n_obs - size(Q,2) - 2;
-            bad_vox = sww <= 1e-10 .* max(sum(Wraw.^2, 1), realmin);
             for j = 1:n_perm
                 Rp = R(perm_order(:,j), :);
                 num = sum(W.*Rp, 1);
@@ -80,16 +80,9 @@ switch family
         end
         fit_opts = get_mass_uni_glm_opts(family, Y, cfg);
 
-        % Residualize the predictor of interest on the remaining terms (computed once for all voxels)
-        if test_int
-            sxx = sum(Xr.^2, 1);
-            sxx(sxx <= 1e-10 .* max(sum(X.^2, 1), realmin)) = Inf; % voxel main effect (numerically) explained by nuisance terms
-            Wraw = X .* int_term;
-            res = Wraw - Q*(Q'*Wraw);
-            res = res - Xr .* (sum(Xr.*res, 1) ./ sxx);
-        else
-            res = Xr;
-        end
+        % Predictor of interest residualized on the remaining terms (computed once for all voxels):
+        % the voxel residuals (Xr), or the interaction term residualized on the nuisance terms and voxel main effect
+        res = P.W;
 
         t_perm = zeros(n_vox, n_perm);
         n_workers = get_parfor_workers(cfg);

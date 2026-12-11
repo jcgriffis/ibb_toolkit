@@ -27,9 +27,11 @@ end
 [~, pred_score] = predict(null_model, X);
 roc_obj = rocmetrics(perm_Y, pred_score(:,2), 1);
 roc_auc = roc_obj.AUC;
-if strcmp(kernel, 'rbf')
-    beta = (null_model.Alpha.'*(null_model.SupportVectors.*null_model.SupportVectorLabels))';
-else
-    beta = null_model.Beta;
+if nargout > 1 % coefficients are only computed if they are needed
+    if strcmp(kernel, 'rbf')
+        beta = (null_model.Alpha.'*(null_model.SupportVectors.*null_model.SupportVectorLabels))';
+    else
+        beta = null_model.Beta;
+    end
 end
 end

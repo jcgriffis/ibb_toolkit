@@ -28,8 +28,8 @@ parfor (i = 1:n_vox, n_workers)
 end
 
 % Get voxel level multiple comparisons 
-model_results.coeff_vfdr_pvals = mafdr(pval, 'BHFDR', true);
-model_results.coeff_vfwe_pvals = bonf_holm(pval, cfg.fwe_thresh);
+model_results.coeff_vfdr_pvals = correct_pvals(pval, 'fdr');
+model_results.coeff_vfwe_pvals = correct_pvals(pval, 'fwe');
 model_results.coeff = bmstat;
 model_results.coeff_pvals = pval;
 

@@ -34,10 +34,10 @@ model_results.jack.p_coeff = 2 * tcdf(-abs(model_results.jack.t_coeff), N-1);
 
 % Apply multiple comparisons corrections if indicated
 if cfg.jack.coeff_fdr == 1
-    model_results.jack.fdrp_coeff = mafdr(model_results.jack.p_coeff, 'BHFDR', true);
+    model_results.jack.fdrp_coeff = correct_pvals(model_results.jack.p_coeff, 'fdr');
 end
 if cfg.jack.coeff_fwe == 1
-    model_results.jack.fwep_coeff = bonf_holm(model_results.jack.p_coeff);
+    model_results.jack.fwep_coeff = correct_pvals(model_results.jack.p_coeff, 'fwe');
 end
 
 end

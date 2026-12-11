@@ -66,8 +66,8 @@ switch family
 end
 
 % Correct voxel-level p-values 
-model_results.coeff_vfwe_pvals = bonf_holm(pval);
-model_results.coeff_vfdr_pvals = mafdr(pval, 'BHFDR', true);
+model_results.coeff_vfwe_pvals = correct_pvals(pval, 'fwe');
+model_results.coeff_vfdr_pvals = correct_pvals(pval, 'fdr');
 
 % Store results
 model_results.coeff_pvals = pval;

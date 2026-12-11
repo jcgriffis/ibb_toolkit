@@ -26,9 +26,11 @@ end
 pred_y = predict(null_model, X);
 [perm_Y, pred_y] = unscale_y(perm_Y, pred_y, y_scale);
 mse = get_mse(perm_Y, pred_y);
-if strcmp(kernel, 'rbf')
-    beta = (null_model.Alpha.'*null_model.SupportVectors)';
-else
-    beta = null_model.Beta;
+if nargout > 1 % coefficients are only computed if they are needed
+    if strcmp(kernel, 'rbf')
+        beta = (null_model.Alpha.'*null_model.SupportVectors)';
+    else
+        beta = null_model.Beta;
+    end
 end
 end

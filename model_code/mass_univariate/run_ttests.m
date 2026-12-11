@@ -13,12 +13,21 @@ if ~group_on_x && ~strcmp(cfg.group_var, 'Y')
     error('cfg.group_var must be ''X'' or ''Y''');
 end
 
+% When grouping on X, the group indicators (lesioned/spared for each voxel) do not change across
+% permutations, so they are built once here rather than for every block of permutations
+if group_on_x
+    groups.A = double(X==1);
+    groups.B = double(X==0);
+else
+    groups = [];
+end
+
 % Run test
-[tstat, pval] = run_ttest_block(X, Y, vartype, group_on_x);
+[tstat, pval] = run_ttest_block(X, Y, vartype, group_on_x, groups);
 
 % Get voxel level multiple comparisons 
-model_results.coeff_vfdr_pvals = mafdr(pval, 'BHFDR', true);
-model_results.coeff_vfwe_pvals = bonf_holm(pval, cfg.fwe_thresh);
+model_results.coeff_vfdr_pvals = correct_pvals(pval, 'fdr');
+model_results.coeff_vfwe_pvals = correct_pvals(pval, 'fwe');
 model_results.coeff_pvals = pval;
 model_results.tstat = tstat;
 
@@ -35,7 +44,7 @@ if cfg.permutation == 1
     for b = 1:numel(blocks)
         idx = blocks{b};
         disp(['Running permutation analyses: ' num2str(idx(1)) '-' num2str(idx(end))]);
-        t_perm(:,idx) = run_ttest_block(X, perm_Y(:,idx), vartype, group_on_x);
+        t_perm(:,idx) = run_ttest_block(X, perm_Y(:,idx), vartype, group_on_x, groups);
     end
     
     % Compute p-values
@@ -54,12 +63,13 @@ model_results.obs_y = Y;
 
 end
 
-function [tstat, pval] = run_ttest_block(X, Y, vartype, group_on_x)
+function [tstat, pval] = run_ttest_block(X, Y, vartype, group_on_x, groups)
 
 % Returns n_vox x n_y t-statistics (and p-values, if requested) for each column of Y
+% groups: pre-computed group indicators (fields A and B) when grouping on X
 if group_on_x
     % Group on X (e.g., lesion status): compare Y between X==1 and X==0 for each voxel
-    A = X==1;  B = X==0;  M = Y;
+    A = groups.A;  B = groups.B;  M = Y;
 else
     % Group on Y (e.g., group labels): compare X between Y==1 and Y==-1 for each column of Y
     A = Y==1;  B = Y==-1; M = X;
