@@ -31,8 +31,11 @@ beh_data = beh_data(has_data);
 sub_ids = sub_ids(has_data);
 
 % Get predictor data
-for i = 1:length(pred_cols)
-    pred_data(:,i) = beh_table.(char(string(pred_cols(i))));
+% (cellstr so that a single name given as a char vector, e.g. 'age', is one column rather than one per letter)
+pred_cols = cellstr(pred_cols);
+pred_data = zeros(height(beh_table), numel(pred_cols));
+for i = 1:numel(pred_cols)
+    pred_data(:,i) = beh_table.(pred_cols{i});
 end
 
 % Define outputs
