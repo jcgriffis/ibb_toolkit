@@ -292,7 +292,8 @@ if cfg.cross_validation == 1
     % Cross-validation settings
     cfg.cv.stacked_model = 1; % force inclusion of patients lacking predictor data to enable model stacking
     cfg.cv.cv_type = 'KFold';
-    cfg.cv.folds = 5; % number of outer folds for nested cross-validation
+    cfg.cv.folds = 5; % number of outer folds for nested cross-validation (ignored for 'LOOCV' and 'Holdout')
+    cfg.cv.holdout = 0.2; % test-set proportion for each outer split when cfg.cv.cv_type = 'Holdout'
     cfg.cv.repeats = 5; % number of repeats for outer loop train/test splits
     cfg.cv.permutation = 0; % permutation testing for nested CV
     cfg.cv.n_perm = 0; % Number of permutation iterations for nested CV permutation test - do minimum necessary, especially if large number of repeats

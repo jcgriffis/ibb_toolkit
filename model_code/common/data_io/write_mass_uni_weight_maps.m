@@ -114,7 +114,13 @@ if ~strcmp(model_results.cfg.model_spec, 'prop_sub')
                     for i = 1:length(crit_vals)
                         crit = model_results.perm.cfwe.(crit_vals{i});                          
                         coeff_thresh = model_results.tstat;
-                        coeff_thresh(abs(coeff_thresh) <= crit) = 0;
+                        if isfield(model_results.perm, 'tail') && strcmp(model_results.perm.tail, 'right')
+                            coeff_thresh(coeff_thresh <= crit) = 0; % one-sided (positive) test
+                        elseif isfield(model_results.perm, 'tail') && strcmp(model_results.perm.tail, 'left')
+                            coeff_thresh(-coeff_thresh <= crit) = 0; % one-sided (negative) test
+                        else
+                            coeff_thresh(abs(coeff_thresh) <= crit) = 0;
+                        end
                         my_coeff = model_results.coeff .* (coeff_thresh ~= 0);
                         nifti_out(:) = 0;
                         nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = my_coeff;

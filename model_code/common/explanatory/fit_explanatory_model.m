@@ -19,7 +19,7 @@ if ~isempty(cfg.confounds) && cfg.cat_Y == 0 && ~contains(cfg.model_spec, {'muni
     if isfield(cfg, 'confound_opt')
         if strcmp(cfg.confound_opt, 'regress_both')       
             disp('Regressing confounds out of X...')
-            [X] = regress_confounds_from_X(X, cfg.confounds);
+            [X, model_results.coeff_confound_x, model_results.confound_mu, model_results.confound_sigma] = regress_confounds_from_X(X, cfg.confounds);
             disp('Continuing analysis with X residuals as predictor variables');  
         end
     end
@@ -27,7 +27,7 @@ if ~isempty(cfg.confounds) && cfg.cat_Y == 0 && ~contains(cfg.model_spec, {'muni
 elseif ~isempty(cfg.confounds) && cfg.cat_Y == 1 && ~contains(cfg.model_spec, {'munilr', 'prop_sub', 'municorr'})
 
     disp('Regressing confounds out of X...')
-    [X] = regress_confounds_from_X(X, cfg.confounds);
+    [X, model_results.coeff_confound_x, model_results.confound_mu, model_results.confound_sigma] = regress_confounds_from_X(X, cfg.confounds);
     disp('Continuing analysis with X residuals as predictor variables');  
 
 elseif ~isempty(cfg.confounds) && contains(cfg.model_spec, {'munilr', 'muniolsr', 'munimnr', 'municorr'})
@@ -87,11 +87,10 @@ switch cfg.model_spec
     case 'olsr'
         model_results = run_ols_modeling(X, Y, cfg, model_results);
     case 'municorr'
-        if ~isfield(cfg, 'test_interaction')
-            model_results = run_mass_univariate_corr(X, Y, cfg, model_results);
-        else
-            model_results = run_mass_univariate_corr_int(X, Y, cfg, model_results);
+        if isfield(cfg, 'test_interaction')
+            error('Interaction tests are not supported for mass-univariate correlations (municorr). Use muniolsr (continuous outcome) or munilr (binary outcome) with cfg.test_interaction instead.');
         end
+        model_results = run_mass_univariate_corr(X, Y, cfg, model_results);
     case 'munilr'
         if ~isfield(cfg, 'test_interaction')
             model_results = run_mass_univariate_lr(X, Y, cfg, model_results);
@@ -135,11 +134,7 @@ if cfg.permutation == 1
         case {'kernsvc', 'linsvc'}
             [model_results] = run_perm_svc(X, Y, cfg, model_results);  
         case 'municorr'
-            if ~isfield(cfg, 'test_interaction')
-               [model_results] = run_perm_mass_uni_corr(X, Y, cfg, model_results);
-            else
-               [model_results] = run_perm_mass_uni_corr_int(X, Y, cfg, model_results);                
-            end
+            [model_results] = run_perm_mass_uni_corr(X, Y, cfg, model_results);
         case 'munilr'
             if ~isfield(cfg, 'test_interaction')
                 [model_results] = run_perm_mass_uni_lr(X, Y, cfg, model_results);  

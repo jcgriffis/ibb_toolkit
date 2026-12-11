@@ -42,7 +42,7 @@ switch cfg.model_spec
     case {'ridge', 'lasso', 'rlinsvr'}
         bootfun = @(IV, DV) run_boot_regmdl(IV, DV, model_results.Lambda, cfg.learner, cfg.reg_type, cfg.standardize, cfg.standardize_method, cfg.standardize_type); 
     case {'logistic_ridge', 'logistic_lasso', 'rlinsvc'}
-        bootfun = @(IV, DV) run_boot_classmdl(IV, DV, model_results.lambda, cfg.learner, cfg.reg_type, cfg.cost, cfg.standardize, cfg.standardize_method, cfg.standardize_type);
+        bootfun = @(IV, DV) run_boot_classmdl(IV, DV, model_results.Lambda, cfg.learner, cfg.reg_type, cfg.cost, cfg.standardize, cfg.standardize_method, cfg.standardize_type);
     case {'linsvr', 'kernsvr'}
         bootfun = @(IV,DV) run_boot_svr(IV,DV,model_results.C,model_results.gamma,cfg.kernel,model_results.epsilon,cfg.standardize,cfg.standardize_method, cfg.standardize_type); 
     case {'linsvc', 'kernsvc'}

@@ -26,7 +26,7 @@ if cfg.parallel == 1
         parfor i = 1:size(t_perm,1)
             warning('off', 'stats:glmfit:IllConditioned');     
             warning('off', 'stats:glmfit:IterationLimit');       
-            res = regress(Y, [confound_des, X(:,i)]);      
+            [~,~,res] = regress(Y, [confound_des, X(:,i)]); % residuals of reduced model (Freedman-Lane)
             [~,~,stats] = glmfit([X(:,i).*int_term, X(:,i), confounds], res(my_perm), 'normal');
             t_perm(i,j) = stats.t(2);
         end
@@ -39,7 +39,7 @@ else
         for i = 1:size(t_perm,1)
             warning('off', 'stats:glmfit:IllConditioned');     
             warning('off', 'stats:glmfit:IterationLimit');       
-            res = regress(Y, [confound_des, X(:,i)]);      
+            [~,~,res] = regress(Y, [confound_des, X(:,i)]); % residuals of reduced model (Freedman-Lane)
             [~,~,stats] = glmfit([X(:,i).*int_term, X(:,i), confounds], res(my_perm), 'normal');
             t_perm(i,j) = stats.t(2);
         end

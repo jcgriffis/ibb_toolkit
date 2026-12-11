@@ -47,6 +47,9 @@ for i = 1:length(cfg.model_paths)
     if i == 1
         cfg.cross_validation = 1;
         cfg.cv.cv_type = model_results.cfg.cv.cv_type;
+        if strcmp(cfg.cv.cv_type, 'Holdout')
+            error('Model stacking requires out-of-fold predictions for every subject in every repeat, so it is not supported for base models run with outer Holdout cross-validation. Use KFold or LOOCV.');
+        end
         cfg.cv.repeats = size(cv_results.train_set,2);
         cfg.cv.folds = size(cv_results.train_set, 3);        
         cfg.cv.partitions.train_set = cv_results.train_set;

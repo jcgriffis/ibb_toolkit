@@ -102,6 +102,7 @@ if cfg.optimize_hyperparams == 1
             'Learner', cfg.learner,...
             'HyperparameterOptimizationOptions', cv_results.hp_opt,...
             'BetaTolerance', 0);
+            opt_l = mdl.Lambda;
     
     end
 else

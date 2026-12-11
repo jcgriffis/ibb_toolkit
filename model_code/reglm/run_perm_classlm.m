@@ -39,8 +39,8 @@ if cfg.parallel == 1
         'Cost', S);
         
         % Get predictions and fit measures
-        pred_y = predict(null_model, X, 'ObservationsIn', 'rows');
-        roc_obj = rocmetrics(perm_Y, pred_y, 1);
+        [~, pred_score] = predict(null_model, X, 'ObservationsIn', 'rows');
+        roc_obj = rocmetrics(perm_Y, pred_score(:,2), 1);
         roc_auc(i) = roc_obj.AUC;    
         if perm_coeff == 1
             beta_perm(:,i) = null_model.Beta;

@@ -49,7 +49,7 @@ for i = 1:length(sub_ids)
 
     % Extract in-mask voxels and fill matrix row
     cfg.X(i,:) = my_lesion(cfg.mask_inds);
-    cfg.lvol(i,1) = sum(my_lesion(:));
+    cfg.lvol(i,1) = sum(my_lesion(cfg.mask_inds)); % in-mask lesion volume (consistent with get_and_format_lesion_data)
 
 end
 

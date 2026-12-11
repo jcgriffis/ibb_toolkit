@@ -9,17 +9,8 @@ end
 sub_ids = beh_table.(id_col);
 
 if registry_flag == 1
-    % Force IDs to character
-    my_sub_ids = char(num2str(sub_ids));
-    
-    % Append zeros to IDs less than 1000 
-    for i = 1:length(sub_ids)
-        if sub_ids(i) < 100
-            my_sub_ids((i), 1:2) = '00';
-        elseif sub_ids(i) > 100 && sub_ids(i) < 1000
-            my_sub_ids((i), 1) = '0';
-        end
-    end
+    % Zero-pad numeric IDs to 4 digits (e.g., 5 -> '0005', 42 -> '0042', 100 -> '0100'); IDs >= 1000 are unchanged
+    my_sub_ids = compose("%04d", sub_ids(:));
 else 
     my_sub_ids = sub_ids;
 end

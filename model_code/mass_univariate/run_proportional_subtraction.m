@@ -6,6 +6,7 @@ model_results.overlap_g1 = sum(X(Y==1,:),1) ./ numel(Y(Y==1));
 
 % Compute voxel-wise subtraction
 model_results.g1_minus_g0 = model_results.overlap_g1 - model_results.overlap_g0;
+model_results.coeff = model_results.g1_minus_g0(:); % statistic used for permutation p-values
 
 % Run permutations
 if cfg.permutation == 1

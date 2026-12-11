@@ -40,7 +40,7 @@ if cfg.parallel == 1
     end
 else
     if my_version >= 2023
-        for i = 1:length(tstst)
+        for i = 1:length(tstat)
             warning('off', 'MATLAB:nearlySingularMatrix');        
             warning('off', 'stats:mnrfit:IterOrEvalLimit');      
             mdl = fitmnr([X(:,i).*int_term, X(:,i), confounds], Y, 'model', 'ordinal');

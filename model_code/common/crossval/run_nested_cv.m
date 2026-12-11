@@ -27,6 +27,10 @@ elseif perm_flag == 1
         cfg.strat_groups = cfg.strat_groups(perm_order);
     end
     if ~isempty(cfg.confounds)
+        % Confounds used to residualize Y are permuted together with Y (preserving the Y-confound relationship),
+        % whereas confounds used to residualize X stay aligned with X so that X is adjusted exactly as in the
+        % observed analysis
+        cfg.confounds_x = cfg.confounds;
         cfg.confounds = cfg.confounds(perm_order,:);
     end
 
@@ -70,15 +74,24 @@ if perm_flag == 0
 end
 
 % Get correlation (or Fisher exact test) between mean out-of-fold predictions for all patients and observed outcome, compute p-value (analogous to LESYMAP)
+% With holdout CV, some subjects may never be in a test set; only subjects with
+% at least one out-of-sample prediction are included in these full-sample tests
+if perm_flag == 0
+    tested = any(~isnan(cv_results.all.pred_y), 2);
+    cv_results.all.tested = tested;
+    if any(~tested)
+        disp([num2str(sum(~tested)) ' subjects were never in a test set and are excluded from the full-sample cross-validation tests.']);
+    end
+end
 if cfg.cat_Y == 0 && perm_flag == 0
-    [cv_results.all.corr, cv_results.all.corr_pval] = corr(get_summary(cv_results.all.pred_y, 2), cv_results.all.obs_y, 'tail', 'right');
+    [cv_results.all.corr, cv_results.all.corr_pval] = corr(get_summary(cv_results.all.pred_y(tested,:), 2), cv_results.all.obs_y(tested), 'tail', 'right');
     disp(['Full-sample Cross-Validation Correlation Test: r=' num2str(cv_results.all.corr) ', p=' num2str(cv_results.all.corr_pval)]);
 elseif cfg.cat_Y == 1 && perm_flag == 0
-    cv_results.all.confusion = confusionmat(Y, mode(cv_results.all.pred_y,2));
+    cv_results.all.confusion = confusionmat(Y(tested), mode(cv_results.all.pred_y(tested,:),2));
     [~, cv_results.all.fisher_pval, cv_results.all.fisher_stat] = fishertest(cv_results.all.confusion);
     cv_results.all.classrate(1) = cv_results.all.confusion(1,1) ./ (cv_results.all.confusion(1,2) + cv_results.all.confusion(1,1));
     cv_results.all.classrate(2) = cv_results.all.confusion(2,2) ./ (cv_results.all.confusion(2,2) + cv_results.all.confusion(2,1));    
-    roc_obj = rocmetrics(cv_results.all.obs_y, get_summary(cv_results.all.pred_score,2), 1);
+    roc_obj = rocmetrics(cv_results.all.obs_y(tested), get_summary(cv_results.all.pred_score(tested,:),2), 1);
     cv_results.all.roc_auc = roc_obj.AUC;
     disp(['Full-sample Cross-Validation Fisher Exact Test: odds ratio=' num2str(cv_results.all.fisher_stat.OddsRatio) ', p=' num2str(cv_results.all.fisher_pval)]);
     disp(['Full-sample Cross-Validation Test Classification Accuracy (Group = -1): ' num2str(cv_results.all.classrate(1))]);

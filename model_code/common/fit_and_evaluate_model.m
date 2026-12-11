@@ -118,6 +118,16 @@ rng_seed = {0, 'twister'};
 
 % Run cross-validation if indicated
 if cfg.cross_validation == 1
+    if strcmp(cfg.cv.cv_type, 'Holdout')
+        if ~isfield(cfg.cv, 'holdout') || isempty(cfg.cv.holdout)
+            cfg.cv.holdout = 0.2;
+            warning('cfg.cv.holdout not specified; using a 20% test set for each outer holdout split.');
+        end
+        if cfg.cv.holdout <= 0 || cfg.cv.holdout >= 1
+            error('cfg.cv.holdout must be a proportion between 0 and 1 (e.g., 0.2 for a 20% test set).');
+        end
+        cfg.cv.folds = 1; % one train/test split per repeat
+    end
     if ~contains(cfg.model_spec, {'municorr', 'munilr', 'muniolsr', 'bmunz', 'ttest', 'prop_sub', 'munimnr'})
             run_nested_cv(X, Y, cfg, 0);
         if cfg.cv.permutation == 1
@@ -131,18 +141,16 @@ end
 % Fit explanatory model to full sample (with bootstrapping/permutation testing if indicated)
 if cfg.fit_explanatory_model == 1
     if ~isempty(cfg.confounds)
-        if isfield(cfg, 'confound_opt')
-            if strcmp(cfg.confound_opt, 'regress_both')
-                if ~contains(cfg.model_spec, {'muniolsr', 'munimnr', 'municorr'})
-                    [model_results, X_resid, Y_resid] = fit_explanatory_model(X,Y,model_results,cfg);
-                    model_results.X_resid = X_resid;
-                    model_results.Y_resid = Y_resid;
-                    clear X_resid Y_resid
-                else
-                    [model_results, ~, ~] = fit_explanatory_model(X,Y,model_results,cfg);
-                end
+        if isfield(cfg, 'confound_opt') && strcmp(cfg.confound_opt, 'regress_both')
+            if ~contains(cfg.model_spec, {'muniolsr', 'munimnr', 'municorr'})
+                [model_results, X_resid, Y_resid] = fit_explanatory_model(X,Y,model_results,cfg);
+                model_results.X_resid = X_resid;
+                model_results.Y_resid = Y_resid;
+                clear X_resid Y_resid
+            else
+                [model_results, ~, ~] = fit_explanatory_model(X,Y,model_results,cfg);
             end
-        elseif ~isfield(cfg, 'confound_opt') && cfg.cat_Y == 0
+        elseif cfg.cat_Y == 0
                 [model_results, ~, Y_resid] = fit_explanatory_model(X,Y,model_results,cfg);
                 model_results.Y_resid = Y_resid; 
                 clear Y_resid

@@ -66,7 +66,8 @@ if cfg.optimize_hyperparams == 1
                             
                 % Get optimal lambda for each iteration
                 loss = kfoldLoss(mdl);
-                lambdas(k) = lambda_range(loss == min(loss));
+                min_idx = lambda_range(loss == min(loss));
+                lambdas(k) = min_idx(1);
                 
             end
         end
@@ -98,6 +99,7 @@ if cfg.optimize_hyperparams == 1
             'HyperparameterOptimizationOptions', cv_results.hp_opt,...
             'BetaTolerance', 0,...
             'Cost',S);
+            opt_l = mdl.Lambda;
     
     end
 else
@@ -145,7 +147,7 @@ if perm_flag == 0
     cv_results.classrate(i,j,1) = numel(intersect(find(pred_y==-1), find(y_test==-1)))./numel(find(y_test==-1));    
     cv_results.classrate(i,j,3) = numel(find(pred_y==y_test))./numel(find(y_test));
     cv_results.coeff(:,i,j) = mdl.Beta; % beta coefficients    
-    cv_results.beta_0(:,i,j) = mdl.Bias; % intercept
+    cv_results.beta_0(i,j) = mdl.Bias; % intercept
     cv_results.lambda(i,j) = opt_l; % optimal lambda from training set
     cv_results.opt_thresh(i,j) = opt_thresh;
 end
