@@ -38,13 +38,9 @@ disp(['Starting permutation tests with ' num2str(n_perm) ' permutations...']);
 n_workers = get_parfor_workers(cfg);
 parfor (i = 1:n_perm, n_workers)
     disp(['Permutation Test ' num2str(i) '/' num2str(n_perm)]);
-    if n_beta > 0
-        [perf, beta] = fit_with_stream(fit_fun, Y(perm_order(:,i)), stream_seed, i); %#ok<PFBNS>
-        beta_perm(:,i) = beta;
-    else
-        perf = fit_with_stream(fit_fun, Y(perm_order(:,i)), stream_seed, i); % coefficients are not computed
-    end
+    [perf, beta] = fit_with_stream(fit_fun, Y(perm_order(:,i)), stream_seed, i, n_beta > 0); %#ok<PFBNS>
     perf_perm(i) = perf;
+    beta_perm(:,i) = beta; % empty (0 x 1) when coefficients are not saved
 end
 
 % Model-level p-value
@@ -79,12 +75,18 @@ else
 end
 end
 
-function varargout = fit_with_stream(fit_fun, perm_Y, stream_seed, i)
+function [perf, beta] = fit_with_stream(fit_fun, perm_Y, stream_seed, i, want_beta)
 % Fit a null model using a random number stream specific to permutation i, then restore the previous
-% global stream (so serial runs do not alter the client's RNG state beyond drawing stream_seed)
+% global stream (so serial runs do not alter the client's RNG state beyond drawing stream_seed).
+% When want_beta is false, fit_fun is called with a single output so it can skip computing coefficients.
 stream = RandStream('mrg32k3a', 'Seed', stream_seed);
 stream.Substream = i;
 prev_stream = RandStream.setGlobalStream(stream);
 restore_stream = onCleanup(@() RandStream.setGlobalStream(prev_stream)); %#ok<NASGU>
-[varargout{1:nargout}] = fit_fun(perm_Y);
+if want_beta
+    [perf, beta] = fit_fun(perm_Y);
+else
+    perf = fit_fun(perm_Y);
+    beta = zeros(0, 1);
+end
 end
