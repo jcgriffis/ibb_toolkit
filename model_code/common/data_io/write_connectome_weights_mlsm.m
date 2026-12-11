@@ -142,6 +142,10 @@ if isfield(model_results.cfg, 'perm') && model_results.cfg.perm.write_perm_image
             crit_vals = fieldnames(model_results.perm.cfwe);    
             for i = 1:length(crit_vals)
                 crit = model_results.perm.cfwe.(crit_vals{i});                          
+                if ~isfinite(crit) % no valid threshold (e.g., v exceeds the number of voxels); skip rather than pass every voxel
+                    disp(['Skipping cFWE map for ' crit_vals{i} ': no valid critical value']);
+                    continue
+                end
                 coeff_thresh = model_results.coeff;
                 coeff_thresh(abs(coeff_thresh) <= crit) = 0;
                 my_coeff = get_summary(model_results.coeff) .* (coeff_thresh ~= 0);

@@ -113,6 +113,10 @@ if ~strcmp(model_results.cfg.model_spec, 'prop_sub')
                     crit_vals = fieldnames(model_results.perm.cfwe);    
                     for i = 1:length(crit_vals)
                         crit = model_results.perm.cfwe.(crit_vals{i});                          
+                        if ~isfinite(crit) % no valid threshold (e.g., v exceeds the number of voxels); skip rather than pass every voxel
+                            disp(['Skipping cFWE map for ' crit_vals{i} ': no valid critical value']);
+                            continue
+                        end
                         coeff_thresh = model_results.tstat;
                         if isfield(model_results.perm, 'tail') && strcmp(model_results.perm.tail, 'right')
                             coeff_thresh(coeff_thresh <= crit) = 0; % one-sided (positive) test
@@ -173,6 +177,10 @@ else
                 crit_vals = fieldnames(model_results.perm.cfwe);    
                 for i = 1:length(crit_vals)
                     crit = model_results.perm.cfwe.(crit_vals{i});                          
+                    if ~isfinite(crit) % no valid threshold (e.g., v exceeds the number of voxels); skip rather than pass every voxel
+                        disp(['Skipping cFWE map for ' crit_vals{i} ': no valid critical value']);
+                        continue
+                    end
                     coeff_thresh = model_results.g1_minus_g0;
                     coeff_thresh(abs(coeff_thresh) <= crit) = 0;
                     my_coeff = model_results.coeff .* (coeff_thresh ~= 0);

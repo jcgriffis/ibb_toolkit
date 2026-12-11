@@ -50,7 +50,7 @@ switch family
             % Freedman-Lane for interaction: residuals of Y from the reduced model (confounds + voxel main effect)
             % are voxel-specific, so the t-statistics are computed directly here
             sxx = sum(Xr.^2, 1);
-            sxx(sxx == 0) = Inf;
+            sxx(sxx <= 1e-10 .* max(sum(X.^2, 1), realmin)) = Inf; % voxel main effect (numerically) explained by nuisance terms
             Yr = Y - Q*(Q'*Y);
             R = Yr - Xr .* ((Yr'*Xr) ./ sxx);    % n_obs x n_vox reduced-model residuals
             ssr = sum(R.^2, 1);                  % permutation invariant
@@ -83,7 +83,7 @@ switch family
         % Residualize the predictor of interest on the remaining terms (computed once for all voxels)
         if test_int
             sxx = sum(Xr.^2, 1);
-            sxx(sxx == 0) = Inf;
+            sxx(sxx <= 1e-10 .* max(sum(X.^2, 1), realmin)) = Inf; % voxel main effect (numerically) explained by nuisance terms
             Wraw = X .* int_term;
             res = Wraw - Q*(Q'*Wraw);
             res = res - Xr .* (sum(Xr.*res, 1) ./ sxx);

@@ -51,7 +51,7 @@ else
     Wraw = X .* int_term(:);
     W = Wraw - Q*(Q'*Wraw);
     sxx = sum(Xr.^2, 1);
-    sxx(sxx == 0) = Inf; % voxel main effect fully explained by nuisance terms
+    sxx(sxx <= 1e-10 .* max(sum(X.^2, 1), realmin)) = Inf; % voxel main effect (numerically) fully explained by nuisance terms
     W = W - Xr .* (sum(Xr.*W, 1) ./ sxx);
     rss = syy - ((Xr'*Yr).^2) ./ sxx'; % remove the voxel main effect from the residual SS
     n_terms = 2;
