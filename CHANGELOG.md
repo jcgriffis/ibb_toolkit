@@ -19,7 +19,8 @@
 
 ### Other
 - `munilr` (Wald) now also stores the voxel coefficients in `model_results.coeff`, as `munimnr` already did.
-- Brunner-Munzel tests, and t-tests grouped on X, now stop with an error if X is not binary (e.g., after dTLVC or standardization of X), which would leave the lesioned/spared groups (nearly) empty. The GUI disables dTLVC for Brunner-Munzel tests.
+- Brunner-Munzel tests, and t-tests grouped on X, now stop with an error if X is not binary (e.g., after dTLVC or standardization of X), which would leave the lesioned/spared groups (nearly) empty. The GUI disables dTLVC for Brunner-Munzel tests, and `fit_and_evaluate_model` stops with an error before any work (or deletion of earlier results) if dTLVC is requested for Brunner-Munzel tests or t-tests grouped on X. This check does not depend on the GUI: the GUI change is only in `run_modeling_gui.m`, and `run_modeling_gui.mlapp` (which MATLAB runs in preference to the `.m` file of the same name) has not been updated since it was first added, so the GUI fixes made in `run_modeling_gui.m` need to be applied to it in App Designer.
+- The results text now counts cFWE survivors in the tested direction for one-sided Brunner-Munzel tests, as the thresholded maps do (it previously counted voxels in both directions).
 - Output file names use the threshold digits without exponent notation (e.g., a threshold of 1e-5 gives `_vfwe00001`; this previously caused an error).
 - Removed `get_bootstrapped_cis_munilr` and `get_bootstrapped_cis_municorr`, which were not used and called a function that does not exist.
 
