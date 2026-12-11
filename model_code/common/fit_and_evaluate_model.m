@@ -55,6 +55,9 @@ end
 if isfile('boot_results.mat') && cfg.fit_explanatory_model == 1 && cfg.bootstrap == 1
     delete('boot_results.mat');
 end
+if isfile('warning_failed_voxels.txt') && cfg.fit_explanatory_model == 1
+    delete('warning_failed_voxels.txt'); % written again (by report_failed_voxels) only if voxels fail in this analysis
+end
 if isfile('perm_cv_results.mat') && cfg.cross_validation==1 && cfg.cv.permutation == 1
     delete('perm_cv_results.mat');
 end

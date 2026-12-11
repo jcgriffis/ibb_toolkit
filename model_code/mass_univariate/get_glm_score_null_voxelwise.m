@@ -10,11 +10,22 @@ function S = get_glm_score_null_voxelwise(X, Y, confounds, fit_opts, n_workers)
 [n, n_vox] = size(X);
 G = zeros(n, n_vox);
 D = zeros(n, n_vox);
-m = size(get_glm_score_null(Y, [X(:,1), confounds], fit_opts).A, 1);
+% Number of null-model parameters (rows of S.A): intercept (binomial) or cut-points (ordinal), voxel, confounds
+if strcmp(fit_opts.family, 'binomial')
+    m = 1 + 1 + size(confounds, 2);
+else
+    m = numel(unique(Y)) - 1 + 1 + size(confounds, 2);
+end
 A = zeros(n, n_vox, m);
 parfor (i = 1:n_vox, n_workers)
     set_mass_uni_glm_warnings();
-    S_i = get_glm_score_null(Y, [X(:,i), confounds], fit_opts);
+    try
+        S_i = get_glm_score_null(Y, [X(:,i), confounds], fit_opts);
+    catch
+        % Null model could not be fitted for this voxel: zero information gives a NaN statistic (see
+        % glm_score_stat), which is reported by run_mass_univariate_glm
+        S_i = struct('g', zeros(n,1), 'd', zeros(n,1), 'A', zeros(m, n));
+    end
     G(:,i) = S_i.g;
     D(:,i) = S_i.d;
     A(:,i,:) = reshape(S_i.A', n, 1, m);

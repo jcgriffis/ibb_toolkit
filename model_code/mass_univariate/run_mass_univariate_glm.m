@@ -44,11 +44,13 @@ switch family
             P = mass_uni_ols_prep(X, confounds, int_term);
             tstat = mass_uni_glm_score(X, Y, confounds, int_term, fit_opts, P, [], n_workers);
             pval = 2 * normcdf(-abs(tstat));
+            fail_msg = repmat({'no information about the voxel beyond the covariates (voxel constant or collinear with the covariates), or the null model could not be fitted'}, n_vox, 1);
         else
             % Wald statistics from fitting the full model for each voxel
             pval = zeros(n_vox,1);
             tstat = zeros(n_vox,1);
             coeff = zeros(n_vox,1);
+            fail_msg = cell(n_vox,1); % reason, for ordinal models that could not be fitted (see fit_mass_uni_glm)
             parfor (i = 1:n_vox, n_workers)
                 set_mass_uni_glm_warnings();
                 xi = X(:,i);
@@ -57,16 +59,30 @@ switch family
                 else
                     des = [xi, confounds];
                 end
-                [t_i, p_i, b_i] = fit_mass_uni_glm(des, Y, fit_opts);
+                [t_i, p_i, b_i, msg_i] = fit_mass_uni_glm(des, Y, fit_opts);
                 tstat(i) = t_i;
                 pval(i) = p_i;
                 coeff(i) = b_i;
+                fail_msg{i} = msg_i;
             end
             % Ordinal models: report positive values for associations with higher outcome levels
             tstat = fit_opts.sign .* tstat;
             model_results.coeff = fit_opts.sign .* coeff;
         end
         model_results.glm_stat = fit_opts.stat;
+
+        % Ordinal models: voxels whose statistic could not be estimated are NaN (rather than stopping the
+        % analysis); report them in warning_failed_voxels.txt (only written if there are any)
+        if strcmp(family, 'ordinal')
+            failed = isnan(tstat);
+            if n_vox > 0 && all(failed)
+                error(['The ordinal regression statistic could not be estimated for any voxel. First reason: ' ...
+                    fail_msg{find(~cellfun(@isempty, fail_msg), 1)}]);
+            end
+            model_results.failed_vox = failed;
+            report_failed_voxels(cfg, ['munimnr (ordinal logistic regression, ' fit_opts.stat ' statistics)'], ...
+                'observed', failed, fail_msg);
+        end
 
     otherwise
         error(['Unsupported mass-univariate GLM family: ' family]);
