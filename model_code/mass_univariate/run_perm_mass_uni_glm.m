@@ -8,8 +8,9 @@ function model_results = run_perm_mass_uni_glm(X, Y, cfg, model_results, family)
 %
 % family = 'binomial' (logistic) or 'ordinal' (ordinal logistic): the predictor of interest is
 %   residualized on the nuisance terms and the residuals are permuted (Potter et al., 2005 - Statistics in Medicine).
-%   The residuals are computed once for all voxels (rather than once per voxel per permutation) and each
-%   voxel's permutations are run within a single parfor loop over voxels.
+%   The residuals are computed once for all voxels. With cfg.glm_stat = 'score', the score statistics for all
+%   voxels and permutations are computed from the null model with matrix products (see mass_uni_glm_score);
+%   with 'wald' (default), the full model is fitted for every voxel and permutation (parfor loop over voxels).
 %
 % Only cFWE thresholds are computed for these models (as before).
 % Joseph Griffis 2024
@@ -73,36 +74,49 @@ switch family
     case {'binomial', 'ordinal'}
 
         if strcmp(family, 'binomial')
-            % glmfit requires Y to be in range [0,1]
-            if min(Y) ~= 0
-                Y(Y < 0) = 0;
-            end
+            Y = double(Y > 0); % glmfit requires Y in [0,1] (outcomes are coded -1/1 by check_Y_data)
         end
         fit_opts = get_mass_uni_glm_opts(family, Y, cfg);
-
-        % Predictor of interest residualized on the remaining terms (computed once for all voxels):
-        % the voxel residuals (Xr), or the interaction term residualized on the nuisance terms and voxel main effect
-        res = P.W;
-
-        t_perm = zeros(n_vox, n_perm);
         n_workers = get_parfor_workers(cfg);
-        parfor (i = 1:n_vox, n_workers)
-            set_mass_uni_glm_warnings();
-            res_i = res(:,i);
-            if test_int
-                nuisance = [X(:,i), confounds];
-            else
-                nuisance = confounds;
+
+        if strcmp(fit_opts.stat, 'score')
+            t_perm = mass_uni_glm_score(X, Y, confounds, int_term, fit_opts, P, perm_order, n_workers);
+        else
+            % Predictor of interest residualized on the remaining terms (computed once for all voxels):
+            % the voxel residuals (Xr), or the interaction term residualized on the nuisance terms and voxel main effect
+            res = P.W;
+            t_perm = zeros(n_vox, n_perm);
+            parfor (i = 1:n_vox, n_workers)
+                set_mass_uni_glm_warnings();
+                res_i = res(:,i);
+                if test_int
+                    nuisance = [X(:,i), confounds];
+                else
+                    nuisance = confounds;
+                end
+                t_i = zeros(1, n_perm);
+                for j = 1:n_perm
+                    t_i(j) = fit_mass_uni_glm([res_i(perm_order(:,j)), nuisance], Y, fit_opts);
+                end
+                t_perm(i,:) = t_i;
+                if mod(i, 1000) == 0
+                    disp(['Finished permutations for ' num2str(i) ' voxels']);
+                end
             end
-            t_i = zeros(1, n_perm);
-            for j = 1:n_perm
-                t_i(j) = fit_mass_uni_glm([res_i(perm_order(:,j)), nuisance], Y, fit_opts);
-            end
-            t_perm(i,:) = t_i;
-            if mod(i, 1000) == 0
-                disp(['Finished permutations for ' num2str(i) ' voxels']);
-            end
+            t_perm = fit_opts.sign .* t_perm; % same sign convention as the observed statistics
         end
+
+        % Permutation fits that failed are NaN (see fit_mass_uni_glm). Report voxels with failed permutations
+        % whose observed statistic was estimated (voxels that already failed for the observed data are
+        % reported by run_mass_univariate_glm); nothing is written if there are none
+        if isfield(model_results, 'tstat') && numel(model_results.tstat) == n_vox
+            obs_ok = ~isnan(model_results.tstat(:));
+        else
+            obs_ok = true(n_vox, 1);
+        end
+        failed = any(isnan(t_perm), 2) & obs_ok;
+        report_failed_voxels(cfg, glm_model_label(family, fit_opts), 'permutation', failed, {}, ...
+            nnz(isnan(t_perm(failed, :))), n_vox * n_perm);
 
     otherwise
         error(['Unsupported mass-univariate GLM family: ' family]);

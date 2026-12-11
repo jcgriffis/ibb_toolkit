@@ -38,13 +38,15 @@ function test_interaction_matches_glmfit(testCase)
 D = testCase.TestData.D;
 int_term = D.confounds(:, D.int_col);
 [t, p, df] = mass_uni_ols_tstats(D.X, D.Y, D.confounds, int_term);
-for i = 3:size(D.X,2)
+for i = 4:size(D.X,2)
     [~,~,st] = glmfit([D.X(:,i).*int_term, D.X(:,i), D.confounds], D.Y, 'normal');
     verifyEqual(testCase, t(i), st.t(2), 'AbsTol', 1e-8, 'RelTol', 1e-8);
     verifyEqual(testCase, p(i), st.p(2), 'AbsTol', 1e-10);
     verifyEqual(testCase, df, st.dfe);
 end
-verifyTrue(testCase, all(isnan(t(1:2))));
+% never/always lesioned voxels are collinear with the intercept; voxel 3 is lesioned in a single subject,
+% so its interaction term is a multiple of its main effect (not estimable; glmfit drops a column instead)
+verifyTrue(testCase, all(isnan(t(1:3))));
 end
 
 function test_precomputed_prep_gives_same_result(testCase)
@@ -102,14 +104,14 @@ t_perm = run_and_load_perm(@() run_perm_mass_uni_glm(D.X, D.Y, cfg, struct(), 'n
 % Reference: permute residuals of Y from the reduced model (confounds + voxel main effect)
 rng(8);
 perm_order = get_perm_orders(D.n, n_perm);
-for i = 3:size(D.X,2)
+for i = 4:size(D.X,2) % voxel 3: interaction not estimable (see test_interaction_matches_glmfit)
     [~,~,r] = regress(D.Y, [ones(D.n,1), D.confounds, D.X(:,i)]);
     for j = 1:n_perm
         [~,~,st] = glmfit([D.X(:,i).*int_term, D.X(:,i), D.confounds], r(perm_order(:,j)), 'normal');
         verifyEqual(testCase, t_perm(i,j), st.t(2), 'AbsTol', 1e-8, 'RelTol', 1e-8);
     end
 end
-verifyTrue(testCase, all(all(isnan(t_perm(1:2,:)))));
+verifyTrue(testCase, all(all(isnan(t_perm(1:3,:)))));
 end
 
 function test_perm_logistic_matches_brute_force(testCase)

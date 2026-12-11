@@ -3,12 +3,9 @@ function write_connectome_weights_ulsm(model_results)
 if ~strcmp(model_results.cfg.model_spec, 'prop_sub')
     
     % Get thresholds
-    fwe_thresh = strsplit(num2str(model_results.cfg.fwe_thresh), '.');             
-    fwe_thresh = fwe_thresh{2};
-    fdr_thresh = strsplit(num2str(model_results.cfg.fdr_thresh), '.');             
-    fdr_thresh = fdr_thresh{2};    
-    unc_thresh = strsplit(num2str(model_results.cfg.unc_thresh), '.');
-    unc_thresh = unc_thresh{2};
+    fwe_thresh = get_thresh_str(model_results.cfg.fwe_thresh);
+    fdr_thresh = get_thresh_str(model_results.cfg.fdr_thresh);    
+    unc_thresh = get_thresh_str(model_results.cfg.unc_thresh);
     
     if strcmp(model_results.cfg.model_spec, 'municorr')
         % Unthresholded coeff weight map 
@@ -29,6 +26,13 @@ if ~strcmp(model_results.cfg.model_spec, 'prop_sub')
     stat = model_results.tstat;
     out_name = [stat_name '_map_unthresh'];   
     write_edge_file(model_results.cfg.parcel_table, model_results.cfg.tu_mask, model_results.X_ind, stat, model_results.cfg.direction, out_name);
+
+    % Statistics that could not be estimated (NaN, e.g., predictor collinear with the covariates) are
+    % written as NaN in the unthresholded map above, but must not pass (or propagate NaN into) thresholded maps
+    model_results.tstat(isnan(model_results.tstat)) = 0;
+    if isfield(model_results, 'coeff')
+        model_results.coeff(isnan(model_results.coeff)) = 0;
+    end
     
     % FWE results for theoretical p-values
     if isfield(model_results, 'coeff_vfwe_pvals')
@@ -113,15 +117,31 @@ if ~strcmp(model_results.cfg.model_spec, 'prop_sub')
                 crit_vals = fieldnames(model_results.perm.cfwe);    
                 for i = 1:length(crit_vals)
                     crit = model_results.perm.cfwe.(crit_vals{i});                          
+                    % Statistic written to the thresholded map (as in write_mass_uni_weight_maps): t-statistics
+                    % for models without a separate coefficient, otherwise the coefficient
+                    if any(strcmp(model_results.cfg.model_spec, {'ttest', 'munilr', 'muniolsr', 'munimnr'}))
+                        out_name = ['tstat_fwe' fwe_thresh '_v' crit_vals{i}];
+                        map_stat = model_results.tstat;
+                    elseif strcmp(model_results.cfg.model_spec, 'bmunz')
+                        out_name = ['bmstat_fwe' fwe_thresh '_v' crit_vals{i}];
+                        map_stat = model_results.tstat;
+                    else
+                        out_name = ['coeff_fwe' fwe_thresh '_v' crit_vals{i}];
+                        map_stat = model_results.coeff;
+                    end
                     if ~isfinite(crit) % no valid threshold (e.g., v exceeds the number of connections): write a text file instead of a map that would pass every connection
-                        write_no_crit_val_file(['coeff_fwe' fwe_thresh '_v' crit_vals{i}], crit_vals{i}, model_results.cfg.fwe_thresh, 'connections');
+                        write_no_crit_val_file(out_name, crit_vals{i}, model_results.cfg.fwe_thresh, 'connections');
                         continue
                     end
                     coeff_thresh = model_results.tstat;
-                    coeff_thresh(abs(coeff_thresh) <= crit) = 0;
-                    my_coeff = model_results.coeff .* (coeff_thresh ~= 0);
-                    stat = my_coeff;
-                    out_name = ['coeff_fwe' fwe_thresh '_v' crit_vals{i}];
+                    if isfield(model_results.perm, 'tail') && strcmp(model_results.perm.tail, 'right')
+                        coeff_thresh(coeff_thresh <= crit) = 0; % one-sided (positive) test
+                    elseif isfield(model_results.perm, 'tail') && strcmp(model_results.perm.tail, 'left')
+                        coeff_thresh(-coeff_thresh <= crit) = 0; % one-sided (negative) test
+                    else
+                        coeff_thresh(abs(coeff_thresh) <= crit) = 0;
+                    end
+                    stat = map_stat .* (coeff_thresh ~= 0);
                     write_edge_file(model_results.cfg.parcel_table, model_results.cfg.tu_mask, model_results.X_ind, stat, model_results.cfg.direction, out_name);               
                 end
             end
@@ -146,8 +166,7 @@ else
     write_edge_file(model_results.cfg.parcel_table, model_results.cfg.tu_mask, model_results.X_ind, stat, model_results.cfg.direction, out_name);
 
     % Get thresholds
-    fwe_thresh = strsplit(num2str(model_results.cfg.fwe_thresh), '.');             
-    fwe_thresh = fwe_thresh{2};
+    fwe_thresh = get_thresh_str(model_results.cfg.fwe_thresh);
 
     % Permutation thresholded images
     if model_results.cfg.perm.write_perm_images == 1

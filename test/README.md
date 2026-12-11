@@ -3,8 +3,9 @@
 MATLAB unit tests (`matlab.unittest`) for the toolkit's statistical code. They compare the vectorized
 mass-univariate statistics and permutation loops with straightforward per-voxel reference
 implementations (`glmfit`, `regress`, `ttest2`, `partialcorr`, ...), and check cFWE thresholds,
-NaN-aware multiple-comparisons corrections, ordinal regression settings, and the reproducibility of
-permutation tests.
+NaN-aware multiple-comparisons corrections, ordinal regression settings, score statistics for logistic
+and ordinal models (`test_glm_score`), vectorized Brunner-Munzel tests, NaN handling in output maps,
+and the reproducibility of permutation tests.
 
 Run all tests from MATLAB:
 

@@ -23,6 +23,19 @@ function [model_results] = fit_and_evaluate_model(cfg)
 % model_results - structure containing relevant results and parameters for fixed effect model and bootstrap analyses
 % cv_results - structure containing relevant results for nested CV analyses
 
+% Analyses that define groups from the predictor values (X == 1 vs. X == 0) cannot be combined with dTLVC,
+% which makes X non-binary. Checked here, before any existing results are deleted, so that the analysis stops
+% straight away whichever interface set up cfg (run_modeling_gui.m or the App Designer file run_modeling_gui.mlapp)
+if isfield(cfg, 'dtlvc') && cfg.dtlvc == 1
+    if strcmp(cfg.model_spec, 'bmunz')
+        error(['Direct total lesion volume control (dTLVC) cannot be used with Brunner-Munzel tests, which group ' ...
+            'observations by lesion status (X == 1 vs. X == 0). Set cfg.dtlvc = 0 (untick "Apply dTLVC" in the GUI).']);
+    elseif strcmp(cfg.model_spec, 'ttest') && isfield(cfg, 'group_var') && strcmp(cfg.group_var, 'X')
+        error(['Direct total lesion volume control (dTLVC) cannot be used with t-tests grouped on X, which group ' ...
+            'observations by lesion status (X == 1 vs. X == 0). Set cfg.dtlvc = 0 (untick "Apply dTLVC" in the GUI).']);
+    end
+end
+
 % Create output directory if needed
 if ~isfolder(cfg.out_dir)
     mkdir(cfg.out_dir);
@@ -41,6 +54,9 @@ if isfile('perm_results.mat') && cfg.fit_explanatory_model == 1 && cfg.permutati
 end
 if isfile('boot_results.mat') && cfg.fit_explanatory_model == 1 && cfg.bootstrap == 1
     delete('boot_results.mat');
+end
+if isfile('warning_failed_voxels.txt') && cfg.fit_explanatory_model == 1
+    delete('warning_failed_voxels.txt'); % written again (by report_failed_voxels) only if voxels fail in this analysis
 end
 if isfile('perm_cv_results.mat') && cfg.cross_validation==1 && cfg.cv.permutation == 1
     delete('perm_cv_results.mat');

@@ -133,11 +133,13 @@ switch cfg.model_spec
         cfg.hp_opt = [];        
         cfg.standardize = 0;        
         cfg.logreg.max_iter = 100;
+        cfg.glm_stat = 'wald'; % 'wald' (fit full model per voxel and permutation) or 'score' (Rao score test; much faster permutation testing)
         addpath(fullfile(cfg.model_dir, 'mass_univariate'));    
     case 'munimnr' % Mass univariate ordinal regression 
         cfg.cat_Y = 0;
         cfg.hp_opt = [];
         cfg.standardize = 0;
+        cfg.glm_stat = 'wald'; % 'wald' (fit full model per voxel and permutation) or 'score' (Rao score test; much faster permutation testing)
         addpath(fullfile(cfg.model_dir, 'mass_univariate'));            
     case 'muniolsr'
         cfg.cat_Y = 0;

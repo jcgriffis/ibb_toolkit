@@ -16,6 +16,7 @@ end
 % When grouping on X, the group indicators (lesioned/spared for each voxel) do not change across
 % permutations, so they are built once here rather than for every block of permutations
 if group_on_x
+    check_binary_X(X, 'Mass-univariate t-tests grouped on X');
     groups.A = double(X==1);
     groups.B = double(X==0);
 else

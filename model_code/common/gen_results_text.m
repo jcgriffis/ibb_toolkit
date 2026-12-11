@@ -96,7 +96,14 @@ switch cfg.model_spec
                         % No valid critical value (v exceeds the number of voxels with a defined statistic)
                         result_text = [result_text, 'For the continuous FWE analyses, the number of surviving voxels at each voxel count threshold (v) was evaluated. At a critical voxel threshold of v=' num2str(v_thresh{end}) ', no valid critical value could be obtained because v exceeds the number of voxels with a defined test statistic, so no voxels were thresholded at this level. '];
                     else
-                        n_survive = numel(find(abs(model_results.tstat) > crit_i));
+                        % Count voxels in the tested direction, as in the thresholded maps (one-sided tests: bmunz with cfg.direction)
+                        if isfield(model_results.perm, 'tail') && strcmp(model_results.perm.tail, 'right')
+                            n_survive = nnz(model_results.tstat > crit_i);
+                        elseif isfield(model_results.perm, 'tail') && strcmp(model_results.perm.tail, 'left')
+                            n_survive = nnz(-model_results.tstat > crit_i);
+                        else
+                            n_survive = nnz(abs(model_results.tstat) > crit_i);
+                        end
                         result_text = [result_text, 'For the continuous FWE analyses, the number of surviving voxels at each voxel count threshold (v) was evaluated. At a critical voxel threshold of v=' num2str(v_thresh{end}) ', ' num2str(n_survive) ' voxels survived thresholding. '];
                     end
                 end
