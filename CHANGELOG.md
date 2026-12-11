@@ -16,6 +16,9 @@
 ### Changes to saved outputs
 - `mse_perm` in `perm_results.mat` (SVR and regularized regression models) is now a column vector (`n_perm x 1`) instead of a row vector, matching the other models.
 
+### Output format
+- Output maps saved as NIfTI files are now written as gzip-compressed `.nii.gz` files by default. Set `cfg.nifti_format = 'nii'` to write uncompressed `.nii` files as before (set it before calling `get_default_model_cfg`, or on the cfg afterwards). Connectome `.edge`/`.node` files are unchanged.
+
 ### Other
 - Serial and parallel runs share the same code (`parfor` with 0 workers runs serially), so the Parallel Computing Toolbox is still optional.
 - Brunner-Munzel tests no longer print results to the command window for every voxel and permutation.

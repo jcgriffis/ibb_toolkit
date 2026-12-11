@@ -356,4 +356,10 @@ end
 % Options to save main / non-CV analysis outputs automatically
 cfg.save_model_results = 1; % save out full model results
 
+% Format for output maps saved as NIfTI files: 'nii.gz' (gzip-compressed, default) or 'nii' (uncompressed)
+% (set cfg.nifti_format before calling this function to override the default)
+if ~isfield(cfg, 'nifti_format') || isempty(cfg.nifti_format)
+    cfg.nifti_format = 'nii.gz';
+end
+
 end

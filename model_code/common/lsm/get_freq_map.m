@@ -16,6 +16,6 @@ nifti_out = single(nifti_out);
 
 nifti_out(:) = 0;
 nifti_out(cfg.mask_inds(X_inc_ind)) = freq_map;
-niftiwrite(nifti_out, 'lesion_frequency_map', nifti_hdr); 
+write_nifti_output(nifti_out, 'lesion_frequency_map', nifti_hdr, cfg); 
 
 end

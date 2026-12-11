@@ -14,8 +14,8 @@ run(fullfile('<path to ibb_toolkit>', 'test', 'run_all_tests.m'))
 
 or, from the `ibb_toolkit` folder, `results = runtests('test')`.
 
-Requirements: Statistics and Machine Learning Toolbox and Bioinformatics Toolbox (`mafdr`), as for
-the toolkit itself. Tests that need `fitmnr` (R2023a+) or the Parallel Computing Toolbox are skipped
+Requirements: Statistics and Machine Learning Toolbox, Bioinformatics Toolbox (`mafdr`), and Image
+Processing Toolbox (`niftiwrite`), as for the toolkit itself. Tests that need `fitmnr` (R2023a+) or the Parallel Computing Toolbox are skipped
 (reported as Incomplete) when these are not available.
 
 The tests run in a temporary folder and restore the MATLAB path when they finish. Helper functions
