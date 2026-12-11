@@ -51,10 +51,10 @@ verifyTrue(testCase, all(isnan(unthresh([2 9]))));   % unthresholded map still s
 for f = {'tstat_vfwe05.nii', 'tstat_vfdr05.nii', fullfile('Permutation_Result_Images', 'tstat_fwe05_vcrit_val_1.nii')}
     m = niftiread(f{1});
     verifyFalse(testCase, any(isnan(m(:))), f{1});
-    verifyEqual(testCase, m([2 9]), single([0; 0]), f{1});
+    verifyEqual(testCase, m([2; 9]), single([0; 0]), f{1}); % column index -> column result (m is 3-D)
 end
 m = niftiread(fullfile('Permutation_Result_Images', 'tstat_fwe05_vcrit_val_1.nii'));
 expected = tstat .* (abs(tstat) > 1);
 expected(isnan(tstat)) = 0;
-verifyEqual(testCase, double(m(1:n_vox)), expected, 'AbsTol', 1e-5);
+verifyEqual(testCase, double(m((1:n_vox)')), expected, 'AbsTol', 1e-5);
 end

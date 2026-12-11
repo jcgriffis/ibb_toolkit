@@ -122,15 +122,18 @@ end
 end
 
 function test_ordinal_sign_convention(testCase)
-% In make_test_data, voxel 4 increases the continuous outcome that Yord is derived from
+% In make_test_data, voxel 4 increases the continuous outcome that Yord is derived from.
+% Voxels 1-3 are left out: voxels 1 and 2 are constant (collinear with the cut-points) and voxel 3 is
+% lesioned in a single subject, so the full ordinal model cannot be fitted for them (the Wald path fits it)
 D = testCase.TestData.D;
+X = D.X(:, 4:end);                        % column 1 of X is voxel 4
 cfg = make_test_cfg(D, 0);
-mr_w = run_mass_univariate_glm(D.X, D.Yord, cfg, struct(), 'ordinal');
+mr_w = run_mass_univariate_glm(X, D.Yord, cfg, struct(), 'ordinal');
 cfg.glm_stat = 'score';
-mr_s = run_mass_univariate_glm(D.X, D.Yord, cfg, struct(), 'ordinal');
-verifyGreaterThan(testCase, mr_w.tstat(4), 0);
-verifyGreaterThan(testCase, mr_w.coeff(4), 0);
-verifyGreaterThan(testCase, mr_s.tstat(4), 0);
+mr_s = run_mass_univariate_glm(X, D.Yord, cfg, struct(), 'ordinal');
+verifyGreaterThan(testCase, mr_w.tstat(1), 0);
+verifyGreaterThan(testCase, mr_w.coeff(1), 0);
+verifyGreaterThan(testCase, mr_s.tstat(1), 0);
 % Wald and score statistics agree in sign wherever either is clearly non-zero
 strong = abs(mr_w.tstat) > 1.5 | abs(mr_s.tstat) > 1.5;
 verifyEqual(testCase, sign(mr_w.tstat(strong)), sign(mr_s.tstat(strong)));
