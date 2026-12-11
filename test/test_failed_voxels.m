@@ -1,5 +1,5 @@
 function tests = test_failed_voxels
-% Checks that ordinal regression voxels whose statistic cannot be estimated (e.g., constant or collinear
+% Checks that logistic and ordinal regression voxels whose statistic cannot be estimated (e.g., constant or collinear
 % with the covariates) are set to NaN instead of stopping the analysis, and that warning_failed_voxels.txt
 % is written only when there are such voxels, with their number
 tests = functiontests(localfunctions);
@@ -60,6 +60,45 @@ n_perm = 3;
 cfg = make_test_cfg(D, n_perm);
 mr = run_mass_univariate_glm(D.Xf, D.Yord, cfg, struct(), 'ordinal');
 t_perm = run_and_load_perm(@() run_perm_mass_uni_glm(D.Xf, D.Yord, cfg, mr, 'ordinal'), 't_perm');
+verifyTrue(testCase, all(all(isnan(t_perm([1 4], :)))));
+verifyFalse(testCase, any(any(isnan(t_perm([2 3], :)))));
+end
+
+function test_logistic_wald_failed_voxels_are_nan_and_reported(testCase)
+D = testCase.TestData.D;
+cfg = make_test_cfg(D, 0);
+mr = run_mass_univariate_glm(D.Xf, D.Ygrp, cfg, struct(), 'binomial');
+verifyTrue(testCase, all(isnan(mr.tstat([1 4]))) && all(isnan(mr.coeff([1 4]))) && all(isnan(mr.coeff_pvals([1 4]))));
+verifyFalse(testCase, any(isnan(mr.tstat([2 3]))));
+verifyEqual(testCase, mr.failed_vox, logical([1; 0; 0; 1]));
+txt = fileread('warning_failed_voxels.txt');
+verifySubstring(testCase, txt, 'munilr');
+verifySubstring(testCase, txt, '2 of 4 voxels');
+verifySubstring(testCase, txt, 'Voxel indices: 1, 4');
+end
+
+function test_logistic_score_failed_voxels_are_reported(testCase)
+D = testCase.TestData.D;
+cfg = make_test_cfg(D, 0);
+cfg.glm_stat = 'score';
+mr = run_mass_univariate_glm(D.Xf, D.Ygrp, cfg, struct(), 'binomial');
+verifyTrue(testCase, all(isnan(mr.tstat([1 4]))));
+verifySubstring(testCase, fileread('warning_failed_voxels.txt'), '2 of 4 voxels');
+end
+
+function test_logistic_no_file_without_failed_voxels(testCase)
+D = testCase.TestData.D;
+cfg = make_test_cfg(D, 0);
+mr = run_mass_univariate_glm(D.X(:, 4:6), D.Ygrp, cfg, struct(), 'binomial');
+verifyFalse(testCase, any(isnan(mr.tstat)));
+verifyFalse(testCase, isfile('warning_failed_voxels.txt'));
+end
+
+function test_logistic_wald_permutations_with_failed_voxels(testCase)
+D = testCase.TestData.D;
+cfg = make_test_cfg(D, 3);
+mr = run_mass_univariate_glm(D.Xf, D.Ygrp, cfg, struct(), 'binomial');
+t_perm = run_and_load_perm(@() run_perm_mass_uni_glm(D.Xf, D.Ygrp, cfg, mr, 'binomial'), 't_perm');
 verifyTrue(testCase, all(all(isnan(t_perm([1 4], :)))));
 verifyFalse(testCase, any(any(isnan(t_perm([2 3], :)))));
 end

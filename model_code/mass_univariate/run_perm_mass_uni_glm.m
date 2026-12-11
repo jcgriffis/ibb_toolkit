@@ -106,19 +106,17 @@ switch family
             t_perm = fit_opts.sign .* t_perm; % same sign convention as the observed statistics
         end
 
-        % Ordinal models: permutation fits that failed are NaN (see fit_mass_uni_glm). Report voxels with
-        % failed permutations whose observed statistic was estimated (voxels that already failed for the
-        % observed data are reported by run_mass_univariate_glm); nothing is written if there are none
-        if strcmp(family, 'ordinal')
-            if isfield(model_results, 'tstat') && numel(model_results.tstat) == n_vox
-                obs_ok = ~isnan(model_results.tstat(:));
-            else
-                obs_ok = true(n_vox, 1);
-            end
-            failed = any(isnan(t_perm), 2) & obs_ok;
-            report_failed_voxels(cfg, ['munimnr (ordinal logistic regression, ' fit_opts.stat ' statistics)'], ...
-                'permutation', failed, {}, nnz(isnan(t_perm(failed, :))), n_vox * n_perm);
+        % Permutation fits that failed are NaN (see fit_mass_uni_glm). Report voxels with failed permutations
+        % whose observed statistic was estimated (voxels that already failed for the observed data are
+        % reported by run_mass_univariate_glm); nothing is written if there are none
+        if isfield(model_results, 'tstat') && numel(model_results.tstat) == n_vox
+            obs_ok = ~isnan(model_results.tstat(:));
+        else
+            obs_ok = true(n_vox, 1);
         end
+        failed = any(isnan(t_perm), 2) & obs_ok;
+        report_failed_voxels(cfg, glm_model_label(family, fit_opts), 'permutation', failed, {}, ...
+            nnz(isnan(t_perm(failed, :))), n_vox * n_perm);
 
     otherwise
         error(['Unsupported mass-univariate GLM family: ' family]);
