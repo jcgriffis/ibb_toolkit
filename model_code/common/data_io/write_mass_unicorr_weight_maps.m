@@ -3,12 +3,9 @@ function write_mass_unicorr_weight_maps(nifti_out, nifti_hdr, model_results)
 if ~strcmp(model_results.cfg.model_spec, 'prop_sub')
 
     % Get thresholds
-    fwe_thresh = strsplit(num2str(model_results.cfg.fwe_thresh), '.');             
-    fwe_thresh = fwe_thresh{2};
-    fdr_thresh = strsplit(num2str(model_results.cfg.fdr_thresh), '.');             
-    fdr_thresh = fdr_thresh{2};    
-    unc_thresh = strsplit(num2str(model_results.cfg.unc_thresh), '.');
-    unc_thresh = unc_thresh{2};
+    fwe_thresh = get_thresh_str(model_results.cfg.fwe_thresh);
+    fdr_thresh = get_thresh_str(model_results.cfg.fdr_thresh);    
+    unc_thresh = get_thresh_str(model_results.cfg.unc_thresh);
 
     % Unthresholded coeff weight map 
     if ~strcmp(model_results.cfg.model_spec, 'munilr') && ~ strcmp(model_results.cfg.model_spec, 'ttest') && ~strcmp(model_results.cfg.model_spec, 'muniolsr')
@@ -156,8 +153,7 @@ else
     if model_results.cfg.permutation == 1
 
         % Get thresholds
-        fwe_thresh = strsplit(num2str(model_results.cfg.fwe_thresh), '.');             
-        fwe_thresh = fwe_thresh{2};
+        fwe_thresh = get_thresh_str(model_results.cfg.fwe_thresh);
 
         % Permutation thresholded images
         if model_results.cfg.perm.write_perm_images == 1

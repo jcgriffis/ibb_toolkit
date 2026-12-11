@@ -62,7 +62,7 @@ switch cfg.model_spec
     case 'ttest'
         mdl_text = 'Data were analyzed using mass-univariate independent samples t-tests.';
     case 'munilr'
-        mdl_text = 'Data were analyzed using mass-univariate logistic regression models.';
+        mdl_text = ['Data were analyzed using mass-univariate logistic regression models.' glm_stat_text(cfg)];
     case 'muniolsr'
         mdl_text = 'Data were analyzed using mass-univariate linear regression models.';      
     case 'olsr'
@@ -79,7 +79,8 @@ switch cfg.model_spec
     case 'prop_sub'
         mdl_text = 'Data were analyzed using mass-univariate proportional subtraction analyses.';
     case 'munimnr'
-        mdl_text = 'Data were analyzed using ordinal regression models.';
+        mdl_text = ['Data were analyzed using ordinal (proportional odds) logistic regression models.' glm_stat_text(cfg) ...
+            ' Positive statistics indicate that higher predictor values were associated with higher outcome levels.'];
 end
 
 % Analysis configuation
@@ -369,4 +370,18 @@ elseif cfg.fit_explanatory_model == 1 && strcmp(cfg.model_spec, 'prop_sub')
     method_text = expl_text;
 end
 
+end
+
+function txt = glm_stat_text(cfg)
+% Description of the test statistic used for mass-univariate logistic/ordinal logistic models
+if isfield(cfg, 'glm_stat') && strcmpi(cfg.glm_stat, 'score')
+    txt = [' The effect of each predictor was assessed with a score (Rao) test, computed from a null model that' ...
+        ' included the nuisance covariates but not the predictor of interest (Rao, 1948).'];
+else
+    txt = ' The effect of each predictor was assessed with a Wald test.';
+end
+if isfield(cfg, 'permutation') && cfg.permutation == 1
+    txt = [txt ' For permutation testing, the predictor of interest was residualized on the remaining model terms' ...
+        ' and the residuals were permuted (Potter, 2005).'];
+end
 end

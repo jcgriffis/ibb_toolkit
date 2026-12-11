@@ -1,12 +1,9 @@
 function write_connectome_weights_mlsm(model_results)
 
 % Get thresholds
-fwe_thresh = strsplit(num2str(model_results.cfg.fwe_thresh), '.');             
-fwe_thresh = fwe_thresh{2};
-fdr_thresh = strsplit(num2str(model_results.cfg.fdr_thresh), '.');             
-fdr_thresh = fdr_thresh{2};    
-unc_thresh = strsplit(num2str(model_results.cfg.unc_thresh), '.');
-unc_thresh = unc_thresh{2};
+fwe_thresh = get_thresh_str(model_results.cfg.fwe_thresh);
+fdr_thresh = get_thresh_str(model_results.cfg.fdr_thresh);    
+unc_thresh = get_thresh_str(model_results.cfg.unc_thresh);
 
 % z-score coefficients
 if strcmp(model_results.cfg.map_summary, 'zscore')

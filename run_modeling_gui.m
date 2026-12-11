@@ -644,7 +644,12 @@ classdef run_modeling_gui < matlab.apps.AppBase
                 app.MinFreq.Value = 4;
                 app.MinObs.Value = 1;                
             elseif app.LesionButton.Value == 1 && contains(app.SelectModelDropDown.Value, ["ttest", "bmunz", "municorr", "munilr", "munimnr", "muniolsr"])
-                app.ApplyDTLVCCheckBox.Enable = "on";
+                % Brunner-Munzel tests group observations by lesion status (X == 1 vs. X == 0), which dTLVC would remove
+                if strcmp(app.SelectModelDropDown.Value, "bmunz")
+                    app.ApplyDTLVCCheckBox.Enable = "off";
+                else
+                    app.ApplyDTLVCCheckBox.Enable = "on";
+                end
                 app.ApplyDTLVCCheckBox.Value = 0;
                 app.RegressLesionVolumefromYCheckBox.Enable = "on";
                 app.RegressLesionVolumefromYCheckBox.Value = 1;    
@@ -790,7 +795,7 @@ classdef run_modeling_gui < matlab.apps.AppBase
                     app.FDRThresh.Enable = 1;
                     app.UncPThresh.Value = .001;
                     app.UncPThresh.Enable = 1;      
-                    app.ApplyDTLVCCheckBox.Enable = 1;
+                    app.ApplyDTLVCCheckBox.Enable = ~strcmp(value, 'bmunz'); % Brunner-Munzel groups by lesion status (X == 1 vs. X == 0)
                     app.ApplyDTLVCCheckBox.Value = 0;
                     app.MinFreq.Value = 10;
                     app.RegressLesionVolumefromYCheckBox.Enable = 1;

@@ -12,20 +12,12 @@ else
     sidedness = 1;
 end
 
-% parfor with 0 workers runs serially on the client
-n_workers = get_parfor_workers(cfg);
+% Groups are defined by the predictor values (lesioned: X == 1, spared: X == 0)
+check_binary_X(X, 'The Brunner-Munzel test');
 n_vox = size(X,2);
 
-% Preallocate values
-pval = zeros(n_vox,1);
-bmstat = zeros(n_vox,1);
-
-% Run test
-parfor (i = 1:n_vox, n_workers)
-    bmstats = approxbrunnermunzel(Y(X(:,i)==0), Y(X(:,i)==1), sidedness);
-    bmstat(i) = bmstats.stat;
-    pval(i) = bmstats.pval;
-end
+% Run tests for all voxels at once (same results as approxbrunnermunzel(Y(X(:,i)==0), Y(X(:,i)==1), sidedness))
+[bmstat, pval] = mass_uni_brunner_munzel(Y, X, sidedness);
 
 % Get voxel level multiple comparisons 
 model_results.coeff_vfdr_pvals = correct_pvals(pval, 'fdr');
@@ -36,22 +28,25 @@ model_results.coeff_pvals = pval;
 % Run permutations
 if cfg.permutation == 1
 
-    % Permuted outcomes (generated up front so results are reproducible for a given seed)
+    % Permutation orders (generated up front so results are reproducible for a given seed)
     n_perm = cfg.perm.n_perm;
-    perm_Y = Y(get_perm_orders(length(Y), n_perm));
+    n_obs = length(Y);
+    perm_order = get_perm_orders(n_obs, n_perm);
     
-    % Run all permutations for each voxel within a single parfor loop over voxels
+    % Permuting Y is equivalent to permuting the rows of X with the inverse permutation (Y fixed), so the
+    % statistics for a block of permutations are computed together with matrix products
     disp(['Running ' num2str(n_perm) ' permutations for ' num2str(n_vox) ' voxels...']);
     bm_perm = zeros(n_vox, n_perm);
-    parfor (j = 1:n_vox, n_workers)
-        lesioned = X(:,j)==1;
-        spared = X(:,j)==0;
-        stat_j = zeros(1, n_perm);
-        for i = 1:n_perm
-            permstat = approxbrunnermunzel(perm_Y(spared,i), perm_Y(lesioned,i), sidedness);
-            stat_j(i) = permstat.stat;
+    blocks = get_perm_blocks(n_perm, n_vox * n_obs, 2e7); % bounds the size of Xp (statistics are computed in chunks)
+    for b = 1:numel(blocks)
+        idx = blocks{b};
+        Xp = zeros(n_obs, n_vox * numel(idx));
+        for k = 1:numel(idx)
+            iperm = zeros(n_obs, 1);
+            iperm(perm_order(:, idx(k))) = (1:n_obs)';
+            Xp(:, (k-1)*n_vox + (1:n_vox)) = X(iperm, :);
         end
-        bm_perm(j,:) = stat_j;
+        bm_perm(:, idx) = reshape(mass_uni_brunner_munzel(Y, Xp, sidedness), n_vox, numel(idx));
     end
     
     % Compute p-values

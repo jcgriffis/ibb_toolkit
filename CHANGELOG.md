@@ -1,6 +1,29 @@
 # Changelog
 
-## Unreleased (improvements_121126)
+## Unreleased
+
+### Score statistics for logistic and ordinal logistic models (much faster permutation testing)
+- New option `cfg.glm_stat` for `munilr` and `munimnr`: `'wald'` (default, unchanged behaviour) or `'score'`.
+- With `'score'`, each voxel is tested with a score (Rao) test: the slope of the log-likelihood with respect to the voxel coefficient, evaluated at the null model (nuisance covariates only) and standardized by its variance (Rao, 1948). The null model does not depend on the voxel (main effects) or on the permutation, so it is fitted once. The observed and permuted statistics for all voxels are then computed with matrix products instead of one `glmfit`/`fitmnr` call per voxel per permutation. In testing, this was more than 1000 times faster per voxel and permutation. For interaction tests, one null model (voxel main effect + covariates) is fitted per voxel.
+- The permutation scheme is unchanged (Potter, 2005: the residualized predictor of interest is permuted). Observed and permuted statistics are both score statistics, and parametric p-values use the standard normal distribution.
+- Score statistics stay well defined when a voxel's data separate the outcome groups. This is common for sparsely lesioned voxels, where Wald statistics shrink towards zero (Hauck & Donner, 1977).
+- With `'score'`, no coefficients are estimated (`model_results.coeff` is not set).
+
+### Faster Brunner-Munzel tests
+- Brunner-Munzel tests (`bmunz`) are computed for all voxels (and blocks of permutations) with matrix products, instead of one `approxbrunnermunzel` call per voxel per permutation. Statistics, p-values and permutation results are identical to before for the same random seed.
+
+### Changes that affect results
+- **Ordinal regression (`munimnr`) statistics have the opposite sign to earlier versions.** `mnrfit`/`fitmnr` model `logit P(Y <= j) = alpha_j + x*b`, so a positive coefficient means *lower* outcome levels. Statistics and coefficients are now multiplied by -1, so that positive values mean that higher voxel values are associated with higher outcome levels, as for `muniolsr` and `munilr`. Two-sided p-values and cFWE thresholds are unchanged.
+- **Thresholded maps no longer contain NaN.** Voxels/connections whose statistic could not be estimated (NaN) were written as NaN to thresholded maps (FWE, FDR, uncorrected and cFWE). They are now 0 in thresholded maps (they remain NaN in the unthresholded map).
+- **Connectome cFWE maps for mass-univariate models.** For `munilr`, `muniolsr`, `munimnr` and `ttest`, cFWE-thresholded `.edge` files failed because these models have no separate coefficient. They are now written as `tstat_fwe<alpha>_v<v>` (`bmstat_...` for `bmunz`), as for NIfTI maps, and one-sided Brunner-Munzel tests are thresholded in the tested direction.
+
+### Other
+- `munilr` (Wald) now also stores the voxel coefficients in `model_results.coeff`, as `munimnr` already did.
+- Brunner-Munzel tests, and t-tests grouped on X, now stop with an error if X is not binary (e.g., after dTLVC or standardization of X), which would leave the lesioned/spared groups (nearly) empty. The GUI disables dTLVC for Brunner-Munzel tests.
+- Output file names use the threshold digits without exponent notation (e.g., a threshold of 1e-5 gives `_vfwe00001`; this previously caused an error).
+- Removed `get_bootstrapped_cis_munilr` and `get_bootstrapped_cis_municorr`, which were not used and called a function that does not exist.
+
+## improvements_121126
 
 ### Faster mass-univariate analyses
 - Mass-univariate OLS regressions (`muniolsr`, with or without an interaction term), t-tests, proportional subtraction analyses, and correlations are now computed in vectorized form for all voxels (and blocks of permutations) at once. Permutation testing for these models is much faster; the statistics are identical to the previous per-voxel `glmfit`/`ttest2`/`corr` results (see `test/`).

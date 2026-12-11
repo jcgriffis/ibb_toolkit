@@ -3,12 +3,9 @@ function write_mass_uni_weight_maps(nifti_out, nifti_hdr, model_results)
 if ~strcmp(model_results.cfg.model_spec, 'prop_sub')
 
     % Get thresholds
-    fwe_thresh = strsplit(num2str(model_results.cfg.fwe_thresh), '.');             
-    fwe_thresh = fwe_thresh{2};
-    fdr_thresh = strsplit(num2str(model_results.cfg.fdr_thresh), '.');             
-    fdr_thresh = fdr_thresh{2};    
-    unc_thresh = strsplit(num2str(model_results.cfg.unc_thresh), '.');
-    unc_thresh = unc_thresh{2};
+    fwe_thresh = get_thresh_str(model_results.cfg.fwe_thresh);
+    fdr_thresh = get_thresh_str(model_results.cfg.fdr_thresh);    
+    unc_thresh = get_thresh_str(model_results.cfg.unc_thresh);
 
     % Unthresholded coeff weight map 
     if strcmp(model_results.cfg.model_spec, 'municorr')
@@ -29,6 +26,13 @@ if ~strcmp(model_results.cfg.model_spec, 'prop_sub')
     end
     nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = model_results.tstat;
     write_nifti_output(nifti_out, [stat_name '_map_unthresh'], nifti_hdr, model_results.cfg);    
+
+    % Statistics that could not be estimated (NaN, e.g., predictor collinear with the covariates) are
+    % written as NaN in the unthresholded map above, but must not pass (or propagate NaN into) thresholded maps
+    model_results.tstat(isnan(model_results.tstat)) = 0;
+    if isfield(model_results, 'coeff')
+        model_results.coeff(isnan(model_results.coeff)) = 0;
+    end
     
     % FWE results for theoretical p-values
     if isfield(model_results, 'coeff_vfwe_pvals')
@@ -162,8 +166,7 @@ else
     if model_results.cfg.permutation == 1
 
         % Get thresholds
-        fwe_thresh = strsplit(num2str(model_results.cfg.fwe_thresh), '.');             
-        fwe_thresh = fwe_thresh{2};
+        fwe_thresh = get_thresh_str(model_results.cfg.fwe_thresh);
 
         % Permutation thresholded images
         if model_results.cfg.perm.write_perm_images == 1
