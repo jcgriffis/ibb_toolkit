@@ -18,8 +18,9 @@ function S = get_glm_score_null(Y, N, fit_opts)
 % Output struct S with fields g (n x 1), d (n x 1) and A (m x n), as in the formula above.
 %
 % Sign convention: z has the sign of the coefficient that the full model (glmfit / mnrfit / fitmnr) would
-% estimate for r, i.e., for ordinal models a positive z means r is associated with LOWER outcome levels
-% (logit P(Y <= j) = alpha_j + x*b); run_mass_univariate_glm flips the sign for reporting.
+% estimate for r. For ordinal models (logit P(Y <= j) = alpha_j + x*b) a positive raw z therefore means r
+% is associated with LOWER outcome levels; mass_uni_glm_score multiplies by fit_opts.sign (-1 for ordinal
+% models) so that reported statistics, observed and permuted, are positive for higher outcome levels.
 %
 % Joseph Griffis 2024
 
