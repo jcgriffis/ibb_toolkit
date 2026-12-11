@@ -12,26 +12,14 @@ if nargin < 3
     conf_new = [];
 end
 
-% Apply DTLVC if done for original model (using total lesion volume when the full matrix is provided)
-% (if no columns were removed during trimming, the trimmed and full matrices are identical)
-no_trimming = isequal(model_results.X_ind(:)', 1:size(X_new,2));
-full_width = size(X_new,2) ~= length(model_results.X_ind) || no_trimming;
-if model_results.cfg.dtlvc == 1
-    if full_width
-        lesion_vol = sum(X_new,2);
-    else
-        lesion_vol = [];
-        warning('X_new has already been trimmed; dTLVC will use lesion volume within the retained columns only. Pass the untrimmed predictor matrix to use total lesion volume.');
-    end
-end
-
 % Subset out included predictor indices from the new predictor matrix
-if full_width
+if size(X_new,2) ~= length(model_results.X_ind)
     X_new = X_new(:, model_results.X_ind);
 end
 
+% Apply DTLVC if done for original model
 if model_results.cfg.dtlvc == 1
-    X_new = apply_dtlvc(X_new, lesion_vol);
+    X_new = apply_dtlvc(X_new);
 end
 
 % Check whether confound adjustments were used when fitting the model

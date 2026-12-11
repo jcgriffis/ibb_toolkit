@@ -88,11 +88,7 @@ end
 % Apply dTLVC to input data if indicated
 if cfg.dtlvc == 1
     disp('Applying direct total lesion volume control...');
-    if isfield(cfg, 'dtlvc_vol')
-        X = apply_dtlvc(X, cfg.dtlvc_vol); % use total (pre-trimming) lesion volume
-    else
-        X = apply_dtlvc(X);
-    end
+    X = apply_dtlvc(X);
 end
 
 % Stratify if indicated

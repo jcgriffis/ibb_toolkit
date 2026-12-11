@@ -33,11 +33,6 @@ if ~isempty(has_data(has_data==0))
         cfg.lvol = cfg.lvol(has_data,:);
     end
 
-    % Same for pre-trimming lesion volumes used for dTLVC
-    if isfield(cfg, 'dtlvc_vol') && ~isempty(cfg.dtlvc_vol)
-        cfg.dtlvc_vol = cfg.dtlvc_vol(has_data,:);
-    end
-
     % Same for included subjects
     cfg.include_subs = cfg.include_subs(has_data);
     cfg.include_inds = cfg.include_inds(has_data);

@@ -58,10 +58,6 @@ if ~strcmp(cfg.model_spec, 'olsr')
        cfg.X(isinf(cfg.X))=0;
     end
 
-    % Store each subject's total lesion volume before trimming, so that dTLVC uses the full lesion
-    % volume rather than the volume within the retained (trimmed) columns
-    cfg.dtlvc_vol = sum(cfg.X,2);
-
     % Trim predictor data based on min_obs and freq_thresh
     if cfg.trim_X == 1
         [X_trim, X_inc_ind] = trim_X_data(single(cfg.X), cfg.min_obs, cfg.freq_thresh); % get trimmed X_trim matrix and indices for retained cells
