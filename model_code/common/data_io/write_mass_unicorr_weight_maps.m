@@ -113,18 +113,23 @@ if ~strcmp(model_results.cfg.model_spec, 'prop_sub')
                     crit_vals = fieldnames(model_results.perm.cfwe);    
                     for i = 1:length(crit_vals)
                         crit = model_results.perm.cfwe.(crit_vals{i});                          
+                        if any(strcmp(model_results.cfg.model_spec, {'ttest', 'munilr', 'muniolsr'}))
+                            out_name = ['tstat_fwe' fwe_thresh '_v' crit_vals{i}];
+                        elseif strcmp(model_results.cfg.model_spec, 'bmunz')
+                            out_name = ['bmstat_fwe' fwe_thresh '_v' crit_vals{i}];
+                        else
+                            out_name = ['coeff_fwe' fwe_thresh '_v' crit_vals{i}];
+                        end
+                        if ~isfinite(crit) % no valid threshold (e.g., v exceeds the number of voxels): write a text file instead of a map that would pass every voxel
+                            write_no_crit_val_file(out_name, crit_vals{i}, model_results.cfg.fwe_thresh);
+                            continue
+                        end
                         coeff_thresh = model_results.tstat;
                         coeff_thresh(abs(coeff_thresh) <= crit) = 0;
                         my_coeff = model_results.coeff .* (coeff_thresh ~= 0);
                         nifti_out(:) = 0;
                         nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = my_coeff;
-                        if strcmp(model_results.cfg.model_spec, 'ttest') || strcmp(model_results.cfg.model_spec, 'munilr') || strcmp(model_results.cfg.model_spec, 'muniolsr')
-                            write_nifti_output(nifti_out, ['tstat_fwe' fwe_thresh '_v' crit_vals{i}], nifti_hdr, model_results.cfg);   
-                        elseif strcmp(model_results.cfg.model_spec, 'bmunz')
-                            write_nifti_output(nifti_out, ['bmstat_fwe' fwe_thresh '_v' crit_vals{i}], nifti_hdr, model_results.cfg);   
-                        else
-                            write_nifti_output(nifti_out, ['coeff_fwe' fwe_thresh '_v' crit_vals{i}], nifti_hdr, model_results.cfg);
-                        end
+                        write_nifti_output(nifti_out, out_name, nifti_hdr, model_results.cfg);
                     end
                 end
             end
@@ -167,6 +172,10 @@ else
                 crit_vals = fieldnames(model_results.perm.cfwe);    
                 for i = 1:length(crit_vals)
                     crit = model_results.perm.cfwe.(crit_vals{i});                          
+                    if ~isfinite(crit) % no valid threshold (e.g., v exceeds the number of voxels): write a text file instead of a map that would pass every voxel
+                        write_no_crit_val_file(['diff_fwe' fwe_thresh '_v' crit_vals{i}], crit_vals{i}, model_results.cfg.fwe_thresh);
+                        continue
+                    end
                     coeff_thresh = model_results.g1_minus_g0;
                     coeff_thresh(abs(coeff_thresh) <= crit) = 0;
                     my_coeff = model_results.coeff .* (coeff_thresh ~= 0);

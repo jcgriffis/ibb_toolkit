@@ -113,8 +113,8 @@ if ~strcmp(model_results.cfg.model_spec, 'prop_sub')
                 crit_vals = fieldnames(model_results.perm.cfwe);    
                 for i = 1:length(crit_vals)
                     crit = model_results.perm.cfwe.(crit_vals{i});                          
-                    if ~isfinite(crit) % no valid threshold (e.g., v exceeds the number of voxels); skip rather than pass every voxel
-                        disp(['Skipping cFWE map for ' crit_vals{i} ': no valid critical value']);
+                    if ~isfinite(crit) % no valid threshold (e.g., v exceeds the number of connections): write a text file instead of a map that would pass every connection
+                        write_no_crit_val_file(['coeff_fwe' fwe_thresh '_v' crit_vals{i}], crit_vals{i}, model_results.cfg.fwe_thresh, 'connections');
                         continue
                     end
                     coeff_thresh = model_results.tstat;
@@ -161,8 +161,8 @@ else
             crit_vals = fieldnames(model_results.perm.cfwe);    
             for i = 1:length(crit_vals)
                 crit = model_results.perm.cfwe.(crit_vals{i});                          
-                if ~isfinite(crit) % no valid threshold (e.g., v exceeds the number of voxels); skip rather than pass every voxel
-                    disp(['Skipping cFWE map for ' crit_vals{i} ': no valid critical value']);
+                if ~isfinite(crit) % no valid threshold (e.g., v exceeds the number of connections): write a text file instead of a map that would pass every connection
+                    write_no_crit_val_file(['diff_fwe' fwe_thresh '_v' crit_vals{i}], crit_vals{i}, model_results.cfg.fwe_thresh, 'connections');
                     continue
                 end
                 coeff_thresh = model_results.g1_minus_g0;
