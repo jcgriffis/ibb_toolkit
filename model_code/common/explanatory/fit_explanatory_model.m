@@ -92,23 +92,11 @@ switch cfg.model_spec
         end
         model_results = run_mass_univariate_corr(X, Y, cfg, model_results);
     case 'munilr'
-        if ~isfield(cfg, 'test_interaction')
-            model_results = run_mass_univariate_lr(X, Y, cfg, model_results);
-        else 
-            model_results = run_mass_univariate_lr_int(X, Y, cfg, model_results);
-        end
+        model_results = run_mass_univariate_glm(X, Y, cfg, model_results, 'binomial');
     case 'muniolsr'
-        if ~isfield(cfg, 'test_interaction')
-            model_results = run_mass_univariate_olsr(X, Y, cfg, model_results);   
-        else
-            model_results = run_mass_univariate_olsr_int(X, Y, cfg, model_results);   
-        end
+        model_results = run_mass_univariate_glm(X, Y, cfg, model_results, 'normal');
     case 'munimnr'
-        if ~isfield(cfg, 'test_interaction')
-            model_results = run_mass_univariate_mnr(X, Y, cfg, model_results);
-        else
-            model_results = run_mass_univariate_mnr_int(X, Y, cfg, model_results);
-        end            
+        model_results = run_mass_univariate_glm(X, Y, cfg, model_results, 'ordinal');
     case 'bmunz'
         model_results = run_brunner_munzel_test(X, Y, cfg, model_results);
     case 'ttest'
@@ -136,23 +124,11 @@ if cfg.permutation == 1
         case 'municorr'
             [model_results] = run_perm_mass_uni_corr(X, Y, cfg, model_results);
         case 'munilr'
-            if ~isfield(cfg, 'test_interaction')
-                [model_results] = run_perm_mass_uni_lr(X, Y, cfg, model_results);  
-            else
-                [model_results] = run_perm_mass_uni_lr_int(X, Y, cfg, model_results);  
-            end
+            [model_results] = run_perm_mass_uni_glm(X, Y, cfg, model_results, 'binomial');
         case 'muniolsr'
-            if ~isfield(cfg, 'test_interaction')
-                [model_results] = run_perm_mass_uni_olsr(X, Y, cfg, model_results);  
-            else
-                [model_results] = run_perm_mass_uni_olsr_int(X, Y, cfg, model_results);  
-            end                
+            [model_results] = run_perm_mass_uni_glm(X, Y, cfg, model_results, 'normal');
         case 'munimnr'
-            if ~isfield(cfg, 'test_interaction')
-                [model_results] = run_perm_mass_uni_mnr(X, Y, cfg, model_results);   
-            else
-                [model_results] = run_perm_mass_uni_mnr_int(X, Y, cfg, model_results);   
-            end
+            [model_results] = run_perm_mass_uni_glm(X, Y, cfg, model_results, 'ordinal');
     end    
 end
 

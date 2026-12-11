@@ -2,40 +2,19 @@ function model_results = run_ttests(X, Y, cfg, model_results)
 
 % Run mass-univariate t-tests
 % Either X or Y can be used as grouping variable
+% t-tests for all voxels (and blocks of permutations) are computed at once with mass_uni_ttest2,
+% which gives the same results as calling ttest2 separately for each voxel/permutation
 
 % Joseph Griffis 2024
 
-% Preallocate values
-pval = zeros(size(X,2),1);
-tstat = zeros(size(X,2),1);
+vartype = cfg.vartype;
+group_on_x = strcmp(cfg.group_var, 'X');
+if ~group_on_x && ~strcmp(cfg.group_var, 'Y')
+    error('cfg.group_var must be ''X'' or ''Y''');
+end
 
 % Run test
-vartype = cfg.vartype;
-if strcmp(cfg.group_var, 'X')
-    if cfg.parallel == 1
-        parfor i = 1:size(X,2)
-            [~, pval(i), ~, stats] = ttest2(Y(X(:,i)==1), Y(X(:,i)==0), 'vartype', vartype);
-            tstat(i) = stats.tstat;
-        end
-    else
-       for i = 1:size(X,2)
-            [~, pval(i), ~, stats] = ttest2(Y(X(:,i)==1), Y(X(:,i)==0), 'vartype', vartype);
-            tstat(i) = stats.tstat;
-       end
-    end
-elseif strcmp(cfg.group_var, 'Y')
-    if cfg.parallel == 1
-        parfor i = 1:size(X,2)
-            [~, pval(i), ~, stats] = ttest2(X(Y==1,i), X(Y==-1,i), 'vartype', vartype);
-            tstat(i) = stats.tstat;
-        end
-    else
-       for i = 1:size(X,2)
-            [~, pval(i), ~, stats] = ttest2(X(Y==1,i), X(Y==-1,i), 'vartype', vartype);
-            tstat(i) = stats.tstat;
-       end
-    end
-end
+[tstat, pval] = run_ttest_block(X, Y, vartype, group_on_x);
 
 % Get voxel level multiple comparisons 
 model_results.coeff_vfdr_pvals = mafdr(pval, 'BHFDR', true);
@@ -48,51 +27,15 @@ if cfg.permutation == 1
 
     % Get permutation iterations
     n_perm = cfg.perm.n_perm;
+    perm_Y = Y(get_perm_orders(length(Y), n_perm));
     
-    % Preallocate permutation result matrix
+    % Run permutation analyses in blocks of permutations
     t_perm = zeros(size(X,2), n_perm); 
-
-    % Run permutation analyses
-    if cfg.parallel == 1
-        if strcmp(cfg.group_var, 'X') % Group on X (e.g., lesion status)
-            for i = 1:n_perm
-                disp(['Running permutation analysis: ' num2str(i)]);
-                perm_Y = Y(randperm(length(Y))');
-                parfor j = 1:size(X,2)
-                    [~, ~, ~, stats] = ttest2(perm_Y(X(:,j)==1), perm_Y(X(:,j)==0), 'vartype', vartype);
-                    t_perm(j,i) = stats.tstat; 
-                end
-            end
-        elseif strcmp(cfg.group_var, 'Y') % Group on Y (e.g., group labels)
-             for i = 1:n_perm
-                disp(['Running permutation analysis: ' num2str(i)]);
-                perm_Y = Y(randperm(length(Y))');
-                parfor j = 1:size(X,2)
-                    [~, ~, ~, stats] = ttest2(X(perm_Y==1, j), X(perm_Y==-1, j), 'vartype', vartype);
-                    t_perm(j,i) = stats.tstat; 
-                end
-             end
-        end
-    else
-        if strcmp(cfg.group_var, 'X')
-            for i = 1:n_perm
-                disp(['Running permutation analysis: ' num2str(i)]);
-                perm_Y = Y(randperm(length(Y))');
-                for j = 1:size(X,2)
-                    [~, ~, ~, stats] = ttest2(perm_Y(X(:,j)==1), perm_Y(X(:,j)==0), 'vartype', vartype);
-                    t_perm(j,i) = stats.tstat; 
-                end
-            end
-        elseif strcmp(cfg.group_var, 'Y')
-             for i = 1:n_perm
-                disp(['Running permutation analysis: ' num2str(i)]);
-                perm_Y = Y(randperm(length(Y))');
-                for j = 1:size(X,2)
-                    [~, ~, ~, stats] = ttest2(X(perm_Y==1, j), X(perm_Y==-1, j), 'vartype', vartype);
-                    t_perm(j,i) = stats.tstat; 
-                end
-             end
-        end
+    blocks = get_perm_blocks(n_perm, size(X,2));
+    for b = 1:numel(blocks)
+        idx = blocks{b};
+        disp(['Running permutation analyses: ' num2str(idx(1)) '-' num2str(idx(end))]);
+        t_perm(:,idx) = run_ttest_block(X, perm_Y(:,idx), vartype, group_on_x);
     end
     
     % Compute p-values
@@ -100,14 +43,7 @@ if cfg.permutation == 1
     model_results = get_permutation_results(model_results, t_perm, cfg);
 
     % Save permutation results if indicated
-    if cfg.perm.save_perm_results == 1
-        if isfile('perm_results.mat')
-           save('perm_results.mat', 't_perm', '-append');
-        else
-           save('perm_results.mat', 't_perm', '-v7.3');
-        end
-    end
-    clear perm_results
+    save_perm_results(cfg, struct('t_perm', t_perm));
     
     disp('Finished permutation analysis');
 
@@ -115,5 +51,31 @@ end
 
 % Save observed Y
 model_results.obs_y = Y;
+
+end
+
+function [tstat, pval] = run_ttest_block(X, Y, vartype, group_on_x)
+
+% Returns n_vox x n_y t-statistics (and p-values, if requested) for each column of Y
+if group_on_x
+    % Group on X (e.g., lesion status): compare Y between X==1 and X==0 for each voxel
+    A = X==1;  B = X==0;  M = Y;
+else
+    % Group on Y (e.g., group labels): compare X between Y==1 and Y==-1 for each column of Y
+    A = Y==1;  B = Y==-1; M = X;
+end
+
+if nargout > 1
+    [tstat, pval] = mass_uni_ttest2(M, A, B, vartype);
+else
+    tstat = mass_uni_ttest2(M, A, B, vartype); % p-values are not needed for permutations
+end
+
+if ~group_on_x
+    tstat = tstat';
+    if nargout > 1
+        pval = pval';
+    end
+end
 
 end

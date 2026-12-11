@@ -11,29 +11,19 @@ model_results.coeff = model_results.g1_minus_g0(:); % statistic used for permuta
 % Run permutations
 if cfg.permutation == 1
 
-    % Get permuted Y
+    % Get permuted Y (group sizes are unchanged by permutation)
     n_perm = cfg.perm.n_perm;
+    perm_Y = Y(get_perm_orders(length(Y), n_perm));
+    n_g0 = sum(Y==-1);
+    n_g1 = sum(Y==1);
     
-    % Preallocate permutation result matrix
+    % Run permutations in blocks (overlaps for all voxels/permutations in a block are a matrix product)
     dif_perm = zeros(size(X,2), n_perm);    
-
-    % Run permutations
-    if cfg.parallel == 1
-        parfor i = 1:n_perm
-            disp(['Running permutation analysis: ' num2str(i)]);
-            perm_Y = Y(randperm(length(Y))');
-            overlap_g0 = sum(X(perm_Y==-1,:),1) ./ numel(perm_Y(perm_Y==-1));
-            overlap_g1 = sum(X(perm_Y==1,:),1) ./ numel(perm_Y(perm_Y==1));
-            dif_perm(:,i) = overlap_g1 - overlap_g0;
-        end
-    else
-       for i = 1:n_perm
-           disp(['Running permutation analysis: ' num2str(i)]);
-           perm_Y = Y(randperm(length(Y))');
-           overlap_g0 = sum(X(perm_Y==-1,:),1) ./ numel(perm_Y(perm_Y==-1));
-           overlap_g1 = sum(X(perm_Y==1,:),1) ./ numel(perm_Y(perm_Y==1));
-           dif_perm(:,i) = overlap_g1 - overlap_g0;
-       end     
+    blocks = get_perm_blocks(n_perm, size(X,2));
+    for b = 1:numel(blocks)
+        idx = blocks{b};
+        disp(['Running permutation analyses: ' num2str(idx(1)) '-' num2str(idx(end))]);
+        dif_perm(:,idx) = (X'*double(perm_Y(:,idx)==1)) ./ n_g1 - (X'*double(perm_Y(:,idx)==-1)) ./ n_g0;
     end
     
     % Compute p-values
@@ -41,14 +31,7 @@ if cfg.permutation == 1
     model_results = get_permutation_results(model_results, dif_perm, cfg);
 
     % Save permutation results if indicated
-    if cfg.perm.save_perm_results == 1
-        if isfile('perm_results.mat')
-           save('perm_results.mat', 'dif_perm', '-append');
-        else
-           save('perm_results.mat', 'dif_perm', '-v7.3');
-        end
-    end
-    clear perm_results
+    save_perm_results(cfg, struct('dif_perm', dif_perm));
     
     disp('Finished permutation analysis');
 

@@ -8,11 +8,10 @@ if nargin < 6 || isempty(tail)
 end
 
 disp('Permutation tests complete, computing whole-brain continuous FWE p-value thresholds...');
-model_results.perm.(field).crit_val_1 = get_wholebrain_cfwe_thresh(perm_stat, fwe_thresh, 1, n_perm, tail);    
-model_results.perm.(field).crit_val_10 = get_wholebrain_cfwe_thresh(perm_stat, fwe_thresh, 10, n_perm, tail);
-model_results.perm.(field).crit_val_50 = get_wholebrain_cfwe_thresh(perm_stat, fwe_thresh, 50, n_perm, tail);
-model_results.perm.(field).crit_val_100 = get_wholebrain_cfwe_thresh(perm_stat, fwe_thresh, 100, n_perm, tail);
-model_results.perm.(field).crit_val_500 = get_wholebrain_cfwe_thresh(perm_stat, fwe_thresh, 500, n_perm, tail);
-model_results.perm.(field).crit_val_1000 = get_wholebrain_cfwe_thresh(perm_stat, fwe_thresh, 1000, n_perm, tail);
+v_list = [1, 10, 50, 100, 500, 1000];
+crit_vals = get_wholebrain_cfwe_thresh(perm_stat, fwe_thresh, v_list, n_perm, tail); % sorts the permutation matrix only once
+for i = 1:numel(v_list)
+    model_results.perm.(field).(['crit_val_' num2str(v_list(i))]) = crit_vals(i);
+end
 
 end

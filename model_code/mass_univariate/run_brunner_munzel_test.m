@@ -12,12 +12,16 @@ else
     sidedness = 1;
 end
 
+% parfor with 0 workers runs serially on the client
+n_workers = get_parfor_workers(cfg);
+n_vox = size(X,2);
+
 % Preallocate values
-pval = zeros(size(X,2),1);
-bmstat = zeros(size(X,2),1);
+pval = zeros(n_vox,1);
+bmstat = zeros(n_vox,1);
 
 % Run test
-parfor i = 1:size(X,2)
+parfor (i = 1:n_vox, n_workers)
     bmstats = approxbrunnermunzel(Y(X(:,i)==0), Y(X(:,i)==1), sidedness);
     bmstat(i) = bmstats.stat;
     pval(i) = bmstats.pval;
@@ -32,30 +36,22 @@ model_results.coeff_pvals = pval;
 % Run permutations
 if cfg.permutation == 1
 
-    % number of permutation iterations
+    % Permuted outcomes (generated up front so results are reproducible for a given seed)
     n_perm = cfg.perm.n_perm;
+    perm_Y = Y(get_perm_orders(length(Y), n_perm));
     
-    % Preallocate permutation result matrix
-    bm_perm = zeros(size(X,2), n_perm);
-
-    if cfg.parallel == 1
+    % Run all permutations for each voxel within a single parfor loop over voxels
+    disp(['Running ' num2str(n_perm) ' permutations for ' num2str(n_vox) ' voxels...']);
+    bm_perm = zeros(n_vox, n_perm);
+    parfor (j = 1:n_vox, n_workers)
+        lesioned = X(:,j)==1;
+        spared = X(:,j)==0;
+        stat_j = zeros(1, n_perm);
         for i = 1:n_perm
-            disp(['Running permutation analysis: ' num2str(i)]);
-            perm_Y = Y(randperm(length(Y))');
-            parfor j = 1:size(X,2)
-                permstat = approxbrunnermunzel(perm_Y(X(:,j)==0), perm_Y(X(:,j)==1), sidedness);
-                bm_perm(j,i) = permstat.stat; 
-            end
+            permstat = approxbrunnermunzel(perm_Y(spared,i), perm_Y(lesioned,i), sidedness);
+            stat_j(i) = permstat.stat;
         end
-    else
-        for i = 1:n_perm
-            disp(['Running permutation analysis: ' num2str(i)]);
-            perm_Y = Y(randperm(length(Y))');
-            for j = 1:size(X,2)
-                permstat = approxbrunnermunzel(perm_Y(X(:,j)==0), perm_Y(X(:,j)==1), sidedness);
-                bm_perm(j,i) = permstat.stat;             
-            end
-        end
+        bm_perm(j,:) = stat_j;
     end
     
     % Compute p-values
@@ -65,18 +61,10 @@ if cfg.permutation == 1
     disp('Finished permutation analysis');
 
     % Save permutation results if indicated
-    if cfg.perm.save_perm_results == 1
-        if isfile('perm_results.mat')
-           save('perm_results.mat', 'bm_perm', '-append');
-        else
-           save('perm_results.mat', 'bm_perm', '-v7.3');
-        end
-    end
-    clear perm_results
+    save_perm_results(cfg, struct('bm_perm', bm_perm));
 end
 
 % Store Y
 model_results.obs_y = Y;
 
 end
-
