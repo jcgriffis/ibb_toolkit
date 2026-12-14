@@ -54,6 +54,49 @@ end
 verifyEqual(testCase, bm_perm, ref, 'AbsTol', 1e-10);
 end
 
+function test_non_overlapping_groups_get_exact_pvalue(testCase)
+% Non-overlapping groups used to get p = 0, which survives any multiple-comparisons correction however
+% small the groups. They now get the exact permutation p-value of complete separation.
+n = 30;
+Y = (1:n)';
+ny = 4;
+G = zeros(n, 3);
+G(end-ny+1:end, 1) = 1;   % lesioned group entirely above the spared group
+G(1:ny, 2) = 1;           % lesioned group entirely below
+G([1 5 20 30], 3) = 1;    % overlapping groups
+p_one = 1 / nchoosek(n, ny);
+% sidedness: 1 two-sided; 2 small p for lesioned below; 3 small p for lesioned above (see run_brunner_munzel_test)
+expected = {[2*p_one; 2*p_one], [1; p_one], [p_one; 1]};
+for sidedness = 1:3
+    [s, p] = mass_uni_brunner_munzel(Y, G, sidedness);
+    verifyEqual(testCase, s(1:2), [Inf; -Inf]);
+    verifyEqual(testCase, p(1:2), expected{sidedness}, 'RelTol', 1e-10);
+    verifyGreaterThan(testCase, p, 0);
+    [~, p_ref] = ref_bm(Y, G, sidedness);   % approxbrunnermunzel gives the same p-values
+    verifyEqual(testCase, p, p_ref, 'AbsTol', 1e-12, 'RelTol', 1e-10);
+end
+end
+
+function test_separation_pvalue_matches_enumeration(testCase)
+% For a small sample, enumerate every assignment of ny observations to the lesioned group: the one-sided
+% p-value for complete separation equals the proportion of assignments that are completely separated in
+% that direction (all assignments are equally likely under H0)
+n = 9;
+ny = 3;
+Y = [1; 2; 2; 3; 4; 5; 6; 6; 7];          % ties, but not at the boundary between the groups below
+C = nchoosek(1:n, ny);
+G = zeros(n, size(C,1));
+for k = 1:size(C,1)
+    G(C(k,:), k) = 1;
+end
+s = mass_uni_brunner_munzel(Y, G, 3);
+G_obs = zeros(n, 1);
+G_obs(end-ny+1:end) = 1;                    % observed: lesioned group entirely above
+[~, p_obs] = mass_uni_brunner_munzel(Y, G_obs, 3);
+verifyEqual(testCase, p_obs, nnz(s == Inf) / size(C,1), 'RelTol', 1e-10);
+verifyEqual(testCase, nnz(s == Inf), 1);
+end
+
 function test_non_binary_X_is_rejected(testCase)
 % e.g., after dTLVC, X == 1 / X == 0 no longer defines lesioned/spared groups
 D = testCase.TestData.D;

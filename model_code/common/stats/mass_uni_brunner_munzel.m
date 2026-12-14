@@ -12,6 +12,9 @@ function [stat, pval] = mass_uni_brunner_munzel(Y, G, sidedness)
 % variances are the variances of these placements within each group. C depends only on Y, so a permutation
 % test (permuting Y) is equivalent to permuting the rows of G with Y (and C) fixed.
 %
+% Groups that do not overlap get stat = +/-Inf and the exact permutation p-value of complete separation
+% (1/nchoosek(n, ny) one-sided, at most 2/nchoosek(n, ny) two-sided) rather than p = 0.
+%
 % Inputs:
 %   Y         - n x 1 outcome
 %   G         - n x n_col 0/1 group indicators (1 = group y, e.g., lesioned; 0 = group x, e.g., spared)
@@ -85,10 +88,31 @@ if nargout > 1
         otherwise
             error('sidedness must be 1, 2 or 3');
     end
-    P1 = [0.0, 1.0, 0.0];
-    P0 = [0.0, 0.0, 1.0];
-    pval(all_above) = P1(sidedness);
-    pval(all_below) = P0(sidedness);
+    % Non-overlapping groups: the statistic is +/-Inf and the t approximation does not apply. Rather than
+    % p = 0 (which survives any multiple-comparisons correction, however small the groups), use the exact
+    % permutation p-value: each group arrangement is equally likely under H0, and complete separation in a
+    % given direction arises for at most 1 of the nchoosek(nx+ny, ny) arrangements (see sep_pvals)
+    [p_above, p_below] = sep_pvals(nx(:), ny(:), sidedness);
+    pval(all_above) = p_above(all_above);
+    pval(all_below) = p_below(all_below);
+end
+
+end
+
+function [p_above, p_below] = sep_pvals(nx, ny, sidedness)
+% p-values for groups that do not overlap (group y entirely above, or entirely below, group x)
+% Must match approxbrunnermunzel
+p_sep = exp(gammaln(nx + 1) + gammaln(ny + 1) - gammaln(nx + ny + 1)); % 1 / nchoosek(nx+ny, ny)
+switch sidedness
+    case 1  % two-sided: separation in either direction (an upper bound if ties allow only one direction)
+        p_above = min(1, 2 * p_sep);
+        p_below = p_above;
+    case 2  % small p-values for group y below group x
+        p_above = ones(size(p_sep));
+        p_below = p_sep;
+    case 3  % small p-values for group y above group x
+        p_above = p_sep;
+        p_below = ones(size(p_sep));
 end
 
 end
