@@ -5,11 +5,13 @@ function [o]=approxbrunnermunzel(x, y, sidedness, verbose)
 % ported from
 % https://github.com/toshi-ara/brunnermunzel/blob/master/src/bm_test.f
 
+% Non-overlapping groups get the exact permutation p-value of complete separation (1/nchoosek(nx+ny, ny)
+% one-sided, at most 2/nchoosek(nx+ny, ny) two-sided) rather than p = 0 as in the original Fortran code,
+% which would survive any multiple-comparisons correction however small the groups (see
+% mass_uni_brunner_munzel, which must give the same p-values)
+
 alpha = 0.05; % for computing 95% CI
 TOLER = 10^(-10);
-
-P1 = [0.0, 1.0, 0.0];
-P0 = [0.0, 0.0, 1.0];
 
 % columnize data
 x = x(:);
@@ -38,13 +40,13 @@ if abs(pst-1) < TOLER       % pst == 1, non-overlapped data: X < Y
     ci(1:2) = pst;          % (/1.0, 1.0/)
     stat_ = Inf;            % Inf
     df = NaN;               % NaN
-    pval = P1(sidedness);   % P = 1 in "greater", P = 0 in others
+    pval = sep_pval(nx, ny, sidedness, true);   % P = 1 in "greater", exact separation p-value in others
     se = NaN; ci=[NaN NaN];
 elseif abs(pst) < TOLER     % pst == 0, non-overlapped data: X > Y
     ci(1:2) = pst;          % (/0.0, 0.0/)
     stat_ = -Inf;           % -Inf
     df = NaN;               % NaN
-    pval = P0(sidedness);   % P = 1 in "less", P = 0 in others
+    pval = sep_pval(nx, ny, sidedness, false);  % P = 1 in "less", exact separation p-value in others
     se = NaN; ci=[NaN NaN];
 else                        % overlapped data
     [stat_, df, se] = calc_stat(nx, ny, rkx, rky, rkxy, mx, my);
@@ -101,6 +103,19 @@ else
 end
 
 return;
+
+function pval = sep_pval(nx, ny, sidedness, y_above)
+% Exact permutation p-value for non-overlapping groups (y entirely above x if y_above, otherwise below):
+% complete separation in a given direction arises for at most 1 of the nchoosek(nx+ny, ny) group arrangements
+p_sep = exp(gammaln(nx + 1) + gammaln(ny + 1) - gammaln(nx + ny + 1)); % 1 / nchoosek(nx+ny, ny)
+if sidedness == 1
+    pval = min(1, 2 * p_sep);   % either direction (an upper bound if ties allow only one direction)
+elseif (sidedness == 2 && ~y_above) || (sidedness == 3 && y_above)
+    pval = p_sep;               % separation in the tested direction
+else
+    pval = 1;                   % separation in the opposite direction
+end
+return
 
 function ci = calc_confint(pst, df, se, alpha)
 

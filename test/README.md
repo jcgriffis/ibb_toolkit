@@ -5,7 +5,8 @@ mass-univariate statistics and permutation loops with straightforward per-voxel 
 implementations (`glmfit`, `regress`, `ttest2`, `partialcorr`, ...), and check cFWE thresholds,
 NaN-aware multiple-comparisons corrections, ordinal regression settings, score statistics for logistic
 and ordinal models (`test_glm_score`), vectorized Brunner-Munzel tests, NaN handling in output maps,
-and the reproducibility of permutation tests.
+voxel-level permutation p-values (ties, NaN and Inf statistics; `test_perm_pvals`), and the
+reproducibility of permutation tests.
 
 Run all tests from MATLAB:
 
