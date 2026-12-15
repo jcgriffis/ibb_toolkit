@@ -111,10 +111,10 @@ classdef run_modeling_gui < matlab.apps.AppBase
             model_dir = fileparts(which('run_modeling_gui.mlapp'));            
             if isfile(fullfile(model_dir, 'default_paths.mat'))
                 load(fullfile(model_dir, 'default_paths.mat'), 'csv_dir');
-                [csv_file, csv_path] = uigetfile({'*.csv'; '*xls'; '*xlsx'; '*.'},...
+                [csv_file, csv_path] = uigetfile({'*.csv'; '*.xls'; '*.xlsx'; '*.', 'All Files'},...
                     'Select CSV file containing behavioral data', csv_dir);
             else
-                [csv_file, csv_path] = uigetfile({'*.csv'; '*xls'; '*xlsx'; '*.'},...
+                [csv_file, csv_path] = uigetfile({'*.csv'; '*.xls'; '*.xlsx'; '*.', 'All Files'},...
                     'Select CSV file containing behavioral data');  
             end
             if csv_file == 0
@@ -144,7 +144,7 @@ classdef run_modeling_gui < matlab.apps.AppBase
                 error('No directory selected; please try again');
             else
                 app.ImDirText.Value = cfg.img_dir;
-            end           
+            end        
         end
 
         % Button pushed function: SelectBrainMaskButton
@@ -236,6 +236,20 @@ classdef run_modeling_gui < matlab.apps.AppBase
                 cfg.standardize = 0;
             end
             
+            % Correlation type (if applicable)
+            if strcmp(string(app.SelectModelDropDown.Value), 'municorr')
+                if app.RankCorCheckBox.Value == 1
+                    cfg.cor_type = 'Spearman';
+                else
+                    cfg.cor_type = 'Pearson';
+                end
+            end
+
+            % Score method for GLM
+            if strcmp(string(app.SelectModelDropDown.Value), {'munilr', 'munimnr', 'muniolsr'})
+                cfg.glm_stat = 'score';
+            end
+
             % DTLVC 
             cfg.dtlvc = app.ApplyDTLVCCheckBox.Value;
 
@@ -268,6 +282,14 @@ classdef run_modeling_gui < matlab.apps.AppBase
                 cfg.perm.coeff_fwe = 1;
             end
             cfg.perm.coeff_cfwe = app.PermApplycFWECheckBox.Value;
+            if app.BootCIsCheckBox.Value == 1
+                cfg.boot.get_cis = 1; 
+                cfg.boot.ci_type = 'normal'; 
+                cfg.boot.ci_alpha_thresh_model = 1-app.ConfIntWidth; 
+                cfg.boot.ci_alpha_thresh_coeff = 1-app.ConfIntWidth; 
+                cfg.boot.ci_coeff_fwe = 1;
+                disp('Computing normal bootstrap CIs and applying FWE correction.');
+            end
 
             % Cross-validation
             if app.EnableModelStackingCheckBox.Value == 1
@@ -510,6 +532,7 @@ classdef run_modeling_gui < matlab.apps.AppBase
                 end
             end
 
+
         end
 
         % Button pushed function: SelectOutputDirectoryButton
@@ -527,7 +550,7 @@ classdef run_modeling_gui < matlab.apps.AppBase
             value = app.HpOptCvType.Value;
             if strcmp(string(value), 'LOOCV')
                 app.HpOptFolds.Enable = 'off';
-                app.HpOptFolds.Value = 'N/A';
+                app.HpOptFolds.Value = NaN;
                 app.HpOptRepeats.Value = 1;
             else
                 app.HpOptFolds.Enable = 'on';
@@ -629,7 +652,7 @@ classdef run_modeling_gui < matlab.apps.AppBase
                 app.FDRThresh.Enable = 'on';
                 app.UncPThresh.Value = 0.001;
                 app.UncPThresh.Enable = 'on';
-            end            
+            end           
         end
 
         % Selection changed function: PredictorTypeButtonGroup
@@ -699,7 +722,7 @@ classdef run_modeling_gui < matlab.apps.AppBase
 
         % Value changed function: SelectModelDropDown
         function SelectModelDropDownValueChanged(app, event)
-            value = app.SelectModelDropDown.Value;
+                        value = app.SelectModelDropDown.Value;
             if ~contains(value, ["logistic", "pls_da", "svc", "censemble"])
                 app.MisClasCostG1.Enable = 0;
                 app.MisClasCostG2.Enable = 0;
@@ -997,17 +1020,17 @@ classdef run_modeling_gui < matlab.apps.AppBase
 
         % Value changed function: CVType
         function CVTypeValueChanged(app, event)
-            value = app.CVType.Value;
-            if value == 1
+            value = app.CVType.Value;         
+            if strcmp(value, 'KFold')
                 app.OuterFolds.Enable = 1;
                 app.OuterFolds.Value = 5;
                 app.HpOptRepeats.Enable = 1;
-                app.HpOptRepeats.Value = 20;
+                app.HpOptRepeats.Value = 5;
             else
                 app.OuterFolds.Enable = 0;
-                app.OuterFolds.Value = 0;
-                app.HpOptRepeats.Enable = 0;
-                app.HpOptRepeats.Value = 0;
+                app.OuterFolds.Value = 1;
+                app.HpOptRepeats.Enable = 1;
+                app.HpOptRepeats.Value = 1;
             end
         end
 
@@ -1081,6 +1104,12 @@ classdef run_modeling_gui < matlab.apps.AppBase
                 app.ImDirText.Enable = 1;
             end
         end
+
+        % Value changed function: RankCorCheckBox
+        function RankCorCheckBoxValueChanged(app, event)
+            rank_corr_value = app.RankCorCheckBox.Value;
+            
+        end
     end
 
     % Component initialization
@@ -1125,8 +1154,8 @@ classdef run_modeling_gui < matlab.apps.AppBase
 
             % Create PermVoxPValsCheckBox
             app.PermVoxPValsCheckBox = uicheckbox(app.GeneralModelingOptionsPanel);
-            app.PermVoxPValsCheckBox.Enable = 'off';
             app.PermVoxPValsCheckBox.Visible = 'off';
+            app.PermVoxPValsCheckBox.Enable = 'off';
             app.PermVoxPValsCheckBox.Text = 'Voxel p-values';
             app.PermVoxPValsCheckBox.Position = [413 19 100 22];
 
@@ -1233,7 +1262,6 @@ classdef run_modeling_gui < matlab.apps.AppBase
             app.CVType.Items = {'KFold', 'LOOCV'};
             app.CVType.Editable = 'on';
             app.CVType.ValueChangedFcn = createCallbackFcn(app, @CVTypeValueChanged, true);
-            app.CVType.BackgroundColor = [1 1 1];
             app.CVType.Position = [131 70 69 22];
             app.CVType.Value = 'KFold';
 
@@ -1647,8 +1675,8 @@ classdef run_modeling_gui < matlab.apps.AppBase
             % Create CatYCheckBox
             app.CatYCheckBox = uicheckbox(app.UIFigure);
             app.CatYCheckBox.ValueChangedFcn = createCallbackFcn(app, @CatYCheckBoxValueChanged, true);
-            app.CatYCheckBox.Enable = 'off';
             app.CatYCheckBox.Visible = 'off';
+            app.CatYCheckBox.Enable = 'off';
             app.CatYCheckBox.Text = 'Y is Grouping Variable';
             app.CatYCheckBox.Position = [217 421 141 22];
 
@@ -1660,10 +1688,11 @@ classdef run_modeling_gui < matlab.apps.AppBase
 
             % Create RankCorCheckBox
             app.RankCorCheckBox = uicheckbox(app.UIFigure);
-            app.RankCorCheckBox.Enable = 'off';
+            app.RankCorCheckBox.ValueChangedFcn = createCallbackFcn(app, @RankCorCheckBoxValueChanged, true);
             app.RankCorCheckBox.Visible = 'off';
+            app.RankCorCheckBox.Enable = 'off';
             app.RankCorCheckBox.Text = 'Spearman Rank Correlation';
-            app.RankCorCheckBox.Position = [217 421 228 22];
+            app.RankCorCheckBox.Position = [357 421 228 22];
 
             % Create IdPathFlag
             app.IdPathFlag = uicheckbox(app.UIFigure);
