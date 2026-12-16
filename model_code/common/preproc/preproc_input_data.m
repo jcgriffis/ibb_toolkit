@@ -4,13 +4,20 @@ function [X, X_inc_ind, Y, cfg, model_results] = preproc_input_data(cfg)
 % generates frequency and lesion volume correlation maps (if indicated), applies DTLVC (if indicated), and defines stratification groups (if indicated).
 % Joseph Griffis 2026
 
+% Stacked models can use only base model CV predictions (cfg.cv.stack_preds) as predictors: if so, start from an
+% empty (n_observations x 0) predictor matrix
+has_stack_preds = isfield(cfg, 'cv') && isfield(cfg.cv, 'stack_preds') && ~isempty(cfg.cv.stack_preds);
+if has_stack_preds && (~isfield(cfg, 'X') || isempty(cfg.X))
+    cfg.X = zeros(size(cfg.cv.stack_preds{1}, 1), 0);
+end
+
 % Trim predictor data
 disp(['Trimming data to retain columns with at least ' num2str(cfg.freq_thresh) ' observations greater than or equal to ' num2str(cfg.min_obs)]);
 [X, X_inc_ind, Y, cfg] = trim_input_data(cfg);
 
 % Remove subjects with no data after trimming and store data check results in results structure
 if isfield(cfg, 'cv')
-    if ~isfield(cfg.cv, 'stacked_model') || cfg.cv.stacked_model == 0
+    if (~isfield(cfg.cv, 'stacked_model') || cfg.cv.stacked_model == 0) && ~has_stack_preds % keep rows aligned with cfg.cv.stack_preds
         [model_results.has_data, X, Y, cfg] = check_for_missing_data(X, Y, cfg);
     else
         model_results.has_data = ones(length(Y),1); % don't drop subjects to allow for model stacking
@@ -32,17 +39,21 @@ if strcmp(cfg.model_spec, 'olsr')
     if isfield(cfg, 'categorical_X') && ~isempty(cfg.categorical_X)
         fitlm_args = [fitlm_args, {"CategoricalVars", cfg.categorical_X}];
     end
-    mdl = fitlm(X, Y, fitlm_args{:});
+    if has_stack_preds
+        mdl = fitlm(add_stack_preds_to_X(X, cfg), Y, fitlm_args{:}); % CV models also include the base model predictions
+    else
+        mdl = fitlm(X, Y, fitlm_args{:});
+    end
     cfg.mdl_dim = length(mdl.Coefficients.Estimate); clear mdl
 end
 
 % Get lesion frequency map
-if cfg.gen_freq_map == 1
+if cfg.gen_freq_map == 1 && ~isempty(X) % (X has no columns if a stacked model uses only base model predictions)
    get_freq_map(X, X_inc_ind, cfg);
 end
 
 % Write out lesion volume correlation map
-if cfg.gen_lvol_map == 1
+if cfg.gen_lvol_map == 1 && ~isempty(X)
     get_lvol_map(X, X_inc_ind, cfg);
 end
 

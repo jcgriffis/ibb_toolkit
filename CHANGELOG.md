@@ -1,5 +1,10 @@
 # Changelog
 
+### Stacked models through `fit_and_evaluate_model`
+- Stacked models can now be run with `fit_and_evaluate_model` when all predictors are base model cross-validation predictions: `cfg.X` can be empty or missing if `cfg.cv.stack_preds` is set.
+- With `cfg.fit_explanatory_model = 1`, each cell of `cfg.cv.stack_preds` is summarized across repeats and added to X as one column (`add_stack_preds_to_X`). Class labels (-1/1) are combined by majority vote (`get_majority_labels`). Other predictions are averaged. Any original columns of X come first. `model_results.X_ind` includes the stack columns too: with p columns in the original `cfg.X`, stack cell k has index p + k.
+- `cfg.cv.stack_preds` now stays aligned with the other data when subjects with missing outcomes are removed. Subjects are never removed for having no predictor data when `cfg.cv.stack_preds` is set.
+
 ### Score statistics for logistic and ordinal logistic models (much faster permutation testing)
 - New option `cfg.glm_stat` for `munilr` and `munimnr`: `'wald'` (default, unchanged behaviour) or `'score'`.
 - With `'score'`, each voxel is tested with a score (Rao) test: the slope of the log-likelihood with respect to the voxel coefficient, evaluated at the null model (nuisance covariates only) and standardized by its variance (Rao, 1948). The null model does not depend on the voxel (main effects) or on the permutation, so it is fitted once. The observed and permuted statistics for all voxels are then computed with matrix products instead of one `glmfit`/`fitmnr` call per voxel per permutation. In testing, this was more than 1000 times faster per voxel and permutation. For interaction tests, one null model (voxel main effect + covariates) is fitted per voxel.

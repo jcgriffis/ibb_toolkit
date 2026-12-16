@@ -40,6 +40,13 @@ if any(bad_y)
             end
         end
     end
+
+    % Base model CV predictions for stacked models (n_subjects x repeats) must also stay aligned with the remaining rows
+    if isfield(cfg, 'cv') && isfield(cfg.cv, 'stack_preds')
+        for k = 1:numel(cfg.cv.stack_preds)
+            cfg.cv.stack_preds{k} = cfg.cv.stack_preds{k}(keep,:);
+        end
+    end
 end
 
 % Record which of the input subjects were removed for missing/infinite response data
