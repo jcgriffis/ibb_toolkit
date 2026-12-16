@@ -43,6 +43,7 @@ cfg.X = pred_data(has_data,:);
 cfg.X_names = pred_cols;
 cfg.Y = beh_data;
 cfg.include_subs = sub_ids;
+cfg.include_inds = find(has_data); % rows of beh_table (as for the other data import functions)
 
 end
     
