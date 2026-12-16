@@ -211,6 +211,9 @@ end
 if ~isfield(cfg, 'confounds')
     cfg.confounds = []; % confound variables (will be regressed out of outcome)
 end
+if cfg.cat_Y == 1 && isfield(cfg, 'cost') 
+    cfg.proportional_costs = 1; % By default,set misclassification costs for + class proportional to class imbalance for multivariate classification models
+end
 
 %%%% Modeling options
 
@@ -293,6 +296,7 @@ if cfg.cross_validation == 1
 
     % Cross-validation settings
     cfg.cv.stacked_model = 1; % force inclusion of patients lacking predictor data to enable model stacking
+    disp('By default, patients that have only zero-valued observations at all predictors but who have complete (i.e. non-missing) data are retained when cross-validation is selected. To exclude patients that have only zero-valued observations for all modeled predictors, set cfg.cv.stacked_model=0')
     cfg.cv.cv_type = 'KFold';
     cfg.cv.folds = 5; % number of outer folds for nested cross-validation (ignored for 'LOOCV' and 'Holdout')
     cfg.cv.holdout = 0.2; % test-set proportion for each outer split when cfg.cv.cv_type = 'Holdout'

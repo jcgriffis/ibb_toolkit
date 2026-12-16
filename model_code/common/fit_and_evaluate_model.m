@@ -85,17 +85,20 @@ end
 % Make sure that Y is appropriate
 Y = check_Y_data(X, Y, cfg);
 
+% If cross-validation is selected, and default proportional cost option is set, set misclassification costs proportional to class imbalance
+if cfg.cat_Y == 1
+    if isfield(cfg, 'proportional_costs') && isfield(cfg, 'cost')
+        if cfg.proportional_costs == 1
+           n_neg = numel(find(cfg.Y==-1));
+           n_pos = numel(find(cfg.Y==1));
+           cfg.cost = [0, n_neg./n_pos; 1, 0];
+        end
+    end
+end
+
 % Get model dimensionality for OLSR
 if strcmp(cfg.model_spec, 'olsr')
-    % cfg.model_terms and cfg.categorical_X are optional (as in run_ols_modeling / run_ols_modeling_cv)
-    fitlm_args = {};
-    if isfield(cfg, 'model_terms') && ~isempty(cfg.model_terms)
-        fitlm_args = [fitlm_args, {cfg.model_terms}];
-    end
-    if isfield(cfg, 'categorical_X') && ~isempty(cfg.categorical_X)
-        fitlm_args = [fitlm_args, {"CategoricalVars", cfg.categorical_X}];
-    end
-    mdl = fitlm(X, Y, fitlm_args{:});
+    mdl = fitlm(X, Y, cfg.model_terms, "CategoricalVars", cfg.categorical_X);
     cfg.mdl_dim = length(mdl.Coefficients.Estimate);
 end
 
@@ -151,18 +154,6 @@ if cfg.cross_validation == 1
             error('cfg.cv.holdout must be a proportion between 0 and 1 (e.g., 0.2 for a 20% test set).');
         end
         cfg.cv.folds = 1; % one train/test split per repeat
-    elseif strcmp(cfg.cv.cv_type, 'LOOCV')
-        % Leave-one-out partitions are identical on every repeat, and the CV results are preallocated for a
-        % single repeat (preallocate_cv_results). Extra repeats would only duplicate the work, and they grow
-        % the result arrays with zeros (not NaN), which corrupts the out-of-fold predictions summarized
-        % across folds. So LOOCV always uses one repeat.
-        if ~isfield(cfg.cv, 'repeats') || isempty(cfg.cv.repeats) || cfg.cv.repeats ~= 1
-            if isfield(cfg.cv, 'repeats') && ~isempty(cfg.cv.repeats) && cfg.cv.repeats > 1
-                warning(['cfg.cv.repeats = ' num2str(cfg.cv.repeats) ' ignored for LOOCV (leave-one-out ' ...
-                    'partitions are the same on every repeat); using 1 repeat.']);
-            end
-            cfg.cv.repeats = 1;
-        end
     end
     if ~contains(cfg.model_spec, {'municorr', 'munilr', 'muniolsr', 'bmunz', 'ttest', 'prop_sub', 'munimnr'})
             run_nested_cv(X, Y, cfg, 0);
