@@ -123,6 +123,10 @@ end
 
 % Fit explanatory model to full sample (with bootstrapping/permutation testing if indicated)
 if cfg.fit_explanatory_model == 1
+    % For stacked models, add the base model CV predictions (summarized across repeats) to X as predictors
+    if isfield(cfg, 'cv') && isfield(cfg.cv, 'stack_preds') && ~isempty(cfg.cv.stack_preds)
+        X = add_stack_preds_to_X(X, cfg);
+    end
     if ~isempty(cfg.confounds)
         if isfield(cfg, 'confound_opt') && strcmp(cfg.confound_opt, 'regress_both')
             if ~contains(cfg.model_spec, {'muniolsr', 'munimnr', 'municorr'})
