@@ -66,6 +66,11 @@ end
 tic;
 
 % Reduce predictor data and check for missing data
+if isfield(cfg, 'X')
+    n_x_cols = size(cfg.X, 2); % number of columns in the original predictor matrix (before trimming)
+else
+    n_x_cols = 0;
+end
 [X, X_inc_ind, Y, cfg, model_results] = preproc_input_data(cfg);
 
 %  Set RNG seed and save
@@ -126,6 +131,7 @@ if cfg.fit_explanatory_model == 1
     % For stacked models, add the base model CV predictions (summarized across repeats) to X as predictors
     if isfield(cfg, 'cv') && isfield(cfg.cv, 'stack_preds') && ~isempty(cfg.cv.stack_preds)
         X = add_stack_preds_to_X(X, cfg);
+        X_inc_ind = [X_inc_ind(:)', n_x_cols + (1:numel(cfg.cv.stack_preds))]; % stack columns follow the original X columns
     end
     if ~isempty(cfg.confounds)
         if isfield(cfg, 'confound_opt') && strcmp(cfg.confound_opt, 'regress_both')
