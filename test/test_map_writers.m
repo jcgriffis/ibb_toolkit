@@ -61,18 +61,28 @@ verifyEqual(testCase, double(m((1:n_vox)')), expected, 'AbsTol', 1e-5);
 end
 
 function test_mask_stat_map(testCase)
+id = 'ibb_toolkit:mask_stat_map:infiniteReplaced';
 stat = [Inf; -Inf; 2; NaN; -3];
 keep = [true; false; true; false; false];
-verifyEqual(testCase, mask_stat_map(stat, keep), [Inf; 0; 2; 0; 0]);
-verifyEqual(testCase, mask_stat_map(stat, keep'), [Inf; 0; 2; 0; 0]);          % orientation of keep does not matter
-verifyEqual(testCase, mask_stat_map(single(stat), keep), single([Inf; 0; 2; 0; 0]));
-verifyEqual(testCase, mask_stat_map(stat, [1; NaN; 1; 0; 0]), [Inf; 0; 2; 0; 0]); % NaN counts as false
+% values that do not pass are 0 (no NaN from Inf * 0); no warning when no infinite value passes
+verifyEqual(testCase, verifyWarningFree(testCase, @() mask_stat_map(stat, [false; false; true; false; false])), [0; 0; 2; 0; 0]);
+% +Inf that passes becomes the largest finite |statistic| (3), with a warning
+verifyEqual(testCase, verifyWarning(testCase, @() mask_stat_map(stat, keep, 'm'), id), [3; 0; 2; 0; 0]);
+% -Inf keeps its sign
+verifyEqual(testCase, verifyWarning(testCase, @() mask_stat_map(stat, ~isnan(stat), 'm'), id), [3; -3; 2; 0; -3]);
+% orientation of keep and class of stat are handled; NaN in keep counts as false
+verifyEqual(testCase, verifyWarning(testCase, @() mask_stat_map(stat, keep', 'm'), id), [3; 0; 2; 0; 0]);
+verifyEqual(testCase, verifyWarning(testCase, @() mask_stat_map(single(stat), keep, 'm'), id), single([3; 0; 2; 0; 0]));
+verifyEqual(testCase, verifyWarning(testCase, @() mask_stat_map(stat, [1; NaN; 1; 0; 0], 'm'), id), [3; 0; 2; 0; 0]);
+% no non-zero finite statistic to cap with: infinite values become 0
+verifyEqual(testCase, verifyWarning(testCase, @() mask_stat_map([Inf; NaN; 0], [true; true; true], 'm'), id), [0; 0; 0]);
 verifyError(testCase, @() mask_stat_map(stat, true(4,1)), ?MException);
 end
 
 function test_infinite_statistics_in_thresholded_maps(testCase)
 % Brunner-Munzel statistics are +/-Inf for groups that do not overlap. Thresholded maps used stat .* mask,
-% which gave NaN (Inf * 0) for infinite statistics that did not pass the threshold
+% which gave NaN (Inf * 0) for infinite statistics that did not pass the threshold, and Inf for those that
+% passed. Infinite statistics that pass are now written as +/-(largest finite absolute statistic), with a warning
 img = zeros(4, 4, 4, 'single');
 niftiwrite(img, 'reference');
 hdr = niftiinfo('reference.nii');
@@ -98,14 +108,14 @@ mr.coeff_vfdr_pvals = mr.coeff_vfwe_pvals;
 mr.perm.cfwe.crit_val_1 = 2;
 mr.perm.tail = 'right';
 
-write_mass_uni_weight_maps(img, hdr, mr);
+verifyWarning(testCase, @() write_mass_uni_weight_maps(img, hdr, mr), 'ibb_toolkit:mask_stat_map:infiniteReplaced');
 cd(cfg.out_dir);
 unthresh = niftiread('bmstat_map_unthresh.nii');
 verifyEqual(testCase, double(unthresh((1:n_vox)')), bmstat);   % unthresholded map is unchanged
-expected = [Inf; 0; 2.5; 0; 0; 0];
+expected = [3; 0; 2.5; 0; 0; 0];                               % +Inf -> largest finite |statistic| (3)
 for f = {'bmstat_vfwe05.nii', 'bmstat_vfdr05.nii', fullfile('Permutation_Result_Images', 'bmstat_fwe05_vcrit_val_1.nii')}
     m = niftiread(f{1});
-    verifyFalse(testCase, any(isnan(m(:))), f{1});
+    verifyTrue(testCase, all(isfinite(m(:))), f{1});
     verifyEqual(testCase, double(m((1:n_vox)')), expected, f{1});
 end
 end
