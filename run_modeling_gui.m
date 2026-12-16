@@ -246,7 +246,7 @@ classdef run_modeling_gui < matlab.apps.AppBase
             end
 
             % Score method for GLM
-            if contains(string(app.SelectModelDropDown.Value), {'munilr', 'munimnr', 'muniolsr'})
+            if contains(string(app.SelectModelDropDown.Value), {'munilr', 'munimnr'})
                 cfg.glm_stat = 'score';
             end
 
@@ -285,8 +285,8 @@ classdef run_modeling_gui < matlab.apps.AppBase
             if app.BootCIsCheckBox.Value == 1
                 cfg.boot.get_cis = 1; 
                 cfg.boot.ci_type = 'normal'; 
-                cfg.boot.ci_alpha_thresh_model = 100-app.ConfIntWidth.Value; 
-                cfg.boot.ci_alpha_thresh_coeff = 100-app.ConfIntWidth.Value; 
+                cfg.boot.ci_alpha_thresh_model = (100-app.ConfIntWidth.Value)./100; 
+                cfg.boot.ci_alpha_thresh_coeff = (100-app.ConfIntWidth.Value)./100; 
                 cfg.boot.ci_coeff_fwe = 1;
                 disp('Computing normal bootstrap CIs and applying FWE correction.');
             end
@@ -1026,7 +1026,7 @@ classdef run_modeling_gui < matlab.apps.AppBase
                 app.OuterFolds.Value = 5;
                 app.OuterRepeats.Enable = 1;
                 app.OuterRepeats.Value = 5;
-                app.HPOptFolds.Enable = 1;
+                app.HpOptFolds.Enable = 1;
                 app.HpOptFolds.Value = 5;
                 app.HpOptRepeats.Enable = 1;
                 app.HpOptRepeats.Value = 5;
@@ -1035,10 +1035,6 @@ classdef run_modeling_gui < matlab.apps.AppBase
                 app.OuterFolds.Value = 1;
                 app.OuterRepeats.Enable = 0;
                 app.OuterRepeats.Value = 1;
-                app.HPOptFolds.Enable = 1;
-                app.HpOptFolds.Value = 1;
-                app.HpOptRepeats.Enable = 1;
-                app.HpOptRepeats.Value = 1;
             end
         end
 
