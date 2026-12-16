@@ -33,6 +33,24 @@ if ~isempty(has_data(has_data==0))
         cfg.lvol = cfg.lvol(has_data,:);
     end
 
+    % Pre-defined CV partitions (n_subjects x repeats x folds) must stay aligned with the remaining rows
+    % (as in trim_input_data, which does the same for subjects with missing outcome data)
+    if isfield(cfg, 'cv') && isfield(cfg.cv, 'partitions')
+        part_fields = {'train_set', 'test_set'};
+        for f = 1:numel(part_fields)
+            if isfield(cfg.cv.partitions, part_fields{f})
+                part = cfg.cv.partitions.(part_fields{f});
+                if size(part,1) ~= numel(has_data)
+                    error(['cfg.cv.partitions.' part_fields{f} ' has ' num2str(size(part,1)) ' rows but there are ' num2str(numel(has_data)) ' subjects; cannot remove subjects with no predictor data.']);
+                end
+                cfg.cv.partitions.(part_fields{f}) = part(has_data,:,:);
+            end
+        end
+        if isfield(cfg.cv.partitions, 'test_set') && any(reshape(sum(cfg.cv.partitions.test_set, 1) == 0, [], 1))
+            warning('After removing subjects with no predictor data, at least one pre-defined test set is empty.');
+        end
+    end
+
     % Same for included subjects
     cfg.include_subs = cfg.include_subs(has_data);
     cfg.include_inds = cfg.include_inds(has_data);
