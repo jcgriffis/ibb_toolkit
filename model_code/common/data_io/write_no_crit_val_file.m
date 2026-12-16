@@ -7,8 +7,9 @@ function write_no_crit_val_file(out_name, crit_name, fwe_alpha, unit_name)
 % fwe_alpha - FWE threshold used for the cFWE procedure (cfg.fwe_thresh)
 % unit_name - (optional) what the statistics are computed for: 'voxels' (default) or 'connections'
 %
-% A critical value is undefined when v exceeds the number of voxels (or connections) with a defined
-% (non-NaN) test statistic in at least one permutation; thresholding with it would pass every voxel.
+% A critical value is undefined when v exceeds the number of voxels (or connections) with a finite
+% (not NaN or Inf) test statistic in at least one permutation; thresholding with it would pass every voxel.
+% (Non-finite permutation statistics are ignored by get_wholebrain_cfwe_thresh.)
 % Joseph Griffis 2024
 
 if nargin < 4 || isempty(unit_name)
@@ -25,8 +26,8 @@ end
 closer = onCleanup(@() fclose(fid));
 fprintf(fid, 'No valid cFWE critical value was obtained for v = %s (FWE threshold = %s).\n\n', v, num2str(fwe_alpha));
 fprintf(fid, ['The critical value for v = %s is the %s percentile of the v-th largest permutation statistic. ' ...
-    'It is undefined because at least one permutation had fewer than %s %s with a defined (non-NaN) test ' ...
-    'statistic (for example, because v exceeds the number of %s analyzed).\n\n'], ...
+    'It is undefined because at least one permutation had fewer than %s %s with a finite test statistic ' ...
+    '(statistics that are NaN or Inf are ignored; for example, v may exceed the number of %s analyzed).\n\n'], ...
     v, [num2str(100*(1-fwe_alpha)) 'th'], v, unit_name, unit_name);
 fprintf(fid, 'No thresholded map was written for this v threshold.\n');
 

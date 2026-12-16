@@ -3,8 +3,9 @@ function crit_val = get_wholebrain_cfwe_thresh(beta_perm, alpha, n_vox, n_perm, 
 % Apply whole-brain cFWE thresholding based on max permutation statistics (Mirman et al., 2018 - Neuropsychologia)
 % n_vox can be a vector of v values, in which case a vector of critical values is returned
 % (this avoids re-sorting the full permutation matrix for every v)
-% tail (optional): 'both' (default, uses absolute values), 'right' (critical value for positive statistics), 
+% tail (optional): 'both' (default, uses absolute values), 'right' (critical value for positive statistics),
 %                  or 'left' (critical value for negative statistics, returned as a positive magnitude)
+% NaN and infinite permutation statistics are ignored (see below)
 % Joseph Griffis 2024
 
 if nargin < 5 || isempty(tail)
@@ -26,17 +27,22 @@ switch tail
         beta_perm = abs(beta_perm);
 end
 
-% Undefined statistics (e.g., NaN from degenerate voxels) should never count as large values.
-% The v-th largest statistic is only defined if every permutation has at least v defined statistics,
-% so count them before NaNs are replaced
-min_valid = min(sum(~isnan(beta_perm), 1));
-beta_perm(isnan(beta_perm)) = -Inf;
+% Only finite statistics are used. Undefined statistics (NaN, e.g., from degenerate voxels) and infinite
+% statistics (+/-Inf, e.g., Brunner-Munzel tests of groups that do not overlap) are left out of each
+% permutation, as if those voxels were absent from it: they never count as large values. (An infinite
+% v-th largest statistic in more than alpha of the permutations would otherwise give an infinite critical
+% value, which no voxel can exceed.)
+% The v-th largest statistic is only defined if every permutation has at least v finite statistics,
+% so count them before the non-finite values are replaced
+finite_stat = isfinite(beta_perm);
+min_valid = min(sum(finite_stat, 1));
+beta_perm(~finite_stat) = -Inf;
 
 % Only the largest max(n_vox) values in each permutation are needed, so use maxk (partial sort) rather than a full sort
 max_v = min(max(n_vox), size(beta_perm,1));
 beta_perm = maxk(beta_perm, max_v, 1);
 
-% v values that exceed the number of defined statistics get NaN (no valid threshold), rather than a
+% v values that exceed the number of finite statistics get NaN (no valid threshold), rather than a
 % threshold of -Inf/NaN that would pass every voxel
 crit_val = NaN(size(n_vox));
 for i = 1:numel(n_vox)
