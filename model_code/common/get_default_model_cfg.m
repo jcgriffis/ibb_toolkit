@@ -368,4 +368,7 @@ if ~isfield(cfg, 'nifti_format') || isempty(cfg.nifti_format)
     cfg.nifti_format = 'nii.gz';
 end
 
+% Set rng seed to 0
+cfg.rng_seed = 0;
+
 end

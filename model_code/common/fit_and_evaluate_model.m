@@ -65,86 +65,28 @@ end
 % Start timer
 tic;
 
-%%%%% Reduce predictor data and check for missing data
+% Reduce predictor data and check for missing data
+[X, X_inc_ind, Y, cfg, model_results] = preproc_input_data(cfg);
 
-% Trim predictor data
-disp(['Trimming data to retain columns with at least ' num2str(cfg.freq_thresh) ' observations greater than or equal to ' num2str(cfg.min_obs)]);
-[X, X_inc_ind, Y, cfg] = trim_input_data(cfg);
-
-% Remove subjects with no data after trimming and store data check results in results structure
-if isfield(cfg, 'cv')
-    if ~isfield(cfg.cv, 'stacked_model') || cfg.cv.stacked_model == 0
-        [model_results.has_data, X, Y, cfg] = check_for_missing_data(X, Y, cfg);
-    else
-        model_results.has_data = ones(length(Y),1); % don't drop subjects to allow for model stacking
-    end
-else
-    [model_results.has_data, X, Y, cfg] = check_for_missing_data(X, Y, cfg);
-end
-
-% Make sure that Y is appropriate
-Y = check_Y_data(X, Y, cfg);
-
-% If cross-validation is selected, and default proportional cost option is set, set misclassification costs proportional to class imbalance
-if cfg.cat_Y == 1
-    if isfield(cfg, 'proportional_costs') && isfield(cfg, 'cost')
-        if cfg.proportional_costs == 1
-           n_neg = numel(find(Y==-1));
-           n_pos = numel(find(Y==1));
-           cfg.cost = [0, n_neg./n_pos; 1, 0];
-        end
-    end
-end
-
-% Get model dimensionality for OLSR
-if strcmp(cfg.model_spec, 'olsr')
-    mdl = fitlm(X, Y, cfg.model_terms, "CategoricalVars", cfg.categorical_X);
-    cfg.mdl_dim = length(mdl.Coefficients.Estimate);
-end
-
-% Get lesion frequency map
-if cfg.gen_freq_map == 1
-   get_freq_map(X, X_inc_ind, cfg);
-end
-
-% Write out lesion volume correlation map
-if cfg.gen_lvol_map == 1
-    get_lvol_map(X, X_inc_ind, cfg);
-end
-
-% Apply dTLVC to input data if indicated
-if cfg.dtlvc == 1
-    disp('Applying direct total lesion volume control...');
-    X = apply_dtlvc(X);
-end
-
-% Stratify if indicated
-if ~isempty(cfg.strat_var) && ~isfield(cfg, 'strat_groups')
-    if cfg.cat_Y == 1 && isequal(cfg.strat_var, Y) % Generate dummy code for categorical outcomes if the grouping variable is the response
-        cfg.strat_groups = categorical(cfg.strat_var); % just define stratification groups as a categorical data type version of stratification variable
-    elseif ~iscategorical(cfg.strat_var) % if it's already categorical, just leave it as it is, otherwise get quaritle groups 
-        cfg.strat_groups = get_quartile_groups(cfg.strat_var); % Get quartile groups for continuous outocmes
-    elseif iscategorical(cfg.strat_var) 
-        cfg.strat_groups = cfg.strat_var;
-    end
-elseif ~isempty(cfg.strat_var) && isfield(cfg, 'strat_groups')
-    if isempty(cfg.strat_groups)
-        if cfg.cat_Y == 1 && isequal(cfg.strat_var, Y) % Generate dummy code for categorical outcomes if the grouping variable is the response
-            cfg.strat_groups = categorical(cfg.strat_var); % just define stratification groups as a categorical data type version of stratification variable
-        elseif ~iscategorical(cfg.strat_var) % if it's already categorical, just leave it as it is, otherwise get quaritle groups 
-            cfg.strat_groups = get_quartile_groups(cfg.strat_var); % Get quartile groups for continuous outocmes
-        elseif iscategorical(cfg.strat_var) 
-            cfg.strat_groups = cfg.strat_var;
-        end
-    end
-end
-
-%%%% Set RNG seed and save
-rng(0, 'twister'); % rng seed
-rng_seed = {0, 'twister'};
+%  Set RNG seed and save
+rng(cfg.rng_seed, 'twister'); % rng seed
+rng_seed = {cfg.rng_seed, 'twister'};
 
 % Run cross-validation if indicated
 if cfg.cross_validation == 1
+
+    % If cross-validation is selected, and default proportional cost option is set, set misclassification costs proportional to class imbalance
+    if cfg.cat_Y == 1
+        if isfield(cfg, 'proportional_costs') && isfield(cfg, 'cost')
+            if cfg.proportional_costs == 1
+               n_neg = numel(find(Y==-1));
+               n_pos = numel(find(Y==1));
+               cfg.cost = [0, n_neg./n_pos; 1, 0];
+            end
+        end
+    end
+    
+    % Set holdout proportions if relevant
     if strcmp(cfg.cv.cv_type, 'Holdout')
         if ~isfield(cfg.cv, 'holdout') || isempty(cfg.cv.holdout)
             cfg.cv.holdout = 0.2;
@@ -155,6 +97,8 @@ if cfg.cross_validation == 1
         end
         cfg.cv.folds = 1; % one train/test split per repeat
     end
+    
+    % Run cross validation for appropriate model types
     if ~contains(cfg.model_spec, {'municorr', 'munilr', 'muniolsr', 'bmunz', 'ttest', 'prop_sub', 'munimnr'})
             run_nested_cv(X, Y, cfg, 0);
         if cfg.cv.permutation == 1
