@@ -2,10 +2,6 @@ function out = mask_stat_map(stat, keep, map_name)
 
 % Values of a thresholded map: stat where keep is true, and 0 elsewhere; infinite values are capped
 %
-% Use this rather than stat .* keep. Statistics can be infinite (e.g., +/-Inf for Brunner-Munzel tests of
-% groups that do not overlap), and Inf * 0 is NaN, so multiplying by the mask wrote NaN to thresholded
-% maps for infinite statistics that did not pass the threshold.
-%
 % Values that do not pass, and NaN statistics, are 0. Values that pass are kept, except that +/-Inf is replaced by
 % +/-(the largest finite absolute value of stat), computed over all of stat (not only the values that pass),
 % so that thresholded maps contain neither NaN nor Inf. A warning is issued whenever this happens (the
