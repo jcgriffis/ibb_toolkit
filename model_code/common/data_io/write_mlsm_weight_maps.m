@@ -162,6 +162,7 @@ if isfield(model_results.cfg, 'perm') && model_results.cfg.perm.write_perm_image
     if ~isfolder('Permutation_Result_Images')
         mkdir('Permutation_Result_Images')
     end
+    cd(fullfile(model_results.cfg.out_dir, 'Permutation_Result_Images')); % write all permutation results here
 
     % Uncorrected voxel p-values
     if model_results.cfg.perm.write_uncorrected_images == 1 && isfield(model_results.perm, 'p_coeff')
