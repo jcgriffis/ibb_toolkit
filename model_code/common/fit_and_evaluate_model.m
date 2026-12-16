@@ -87,7 +87,15 @@ Y = check_Y_data(X, Y, cfg);
 
 % Get model dimensionality for OLSR
 if strcmp(cfg.model_spec, 'olsr')
-    mdl = fitlm(X, Y, cfg.model_terms, "CategoricalVars", cfg.categorical_X);
+    % cfg.model_terms and cfg.categorical_X are optional (as in run_ols_modeling / run_ols_modeling_cv)
+    fitlm_args = {};
+    if isfield(cfg, 'model_terms') && ~isempty(cfg.model_terms)
+        fitlm_args = [fitlm_args, {cfg.model_terms}];
+    end
+    if isfield(cfg, 'categorical_X') && ~isempty(cfg.categorical_X)
+        fitlm_args = [fitlm_args, {"CategoricalVars", cfg.categorical_X}];
+    end
+    mdl = fitlm(X, Y, fitlm_args{:});
     cfg.mdl_dim = length(mdl.Coefficients.Estimate);
 end
 
