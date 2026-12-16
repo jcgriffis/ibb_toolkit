@@ -21,7 +21,8 @@ end
 for i = 1:cv_results.cfg.cv.n_perm
    
     % Preallocate outputs
-    temp_results = preallocate_cv_results_perm(length(base_results.all.pred_y), cv_results.cfg);
+    % (one row per subject; base_results.all.pred_y is a cell array with one entry per base model)
+    temp_results = preallocate_cv_results_perm(length(cv_results.all.obs_y), cv_results.cfg);
     
     % Get permuted Y 
     perm_Y = cv_results.all.obs_y(randperm(length(cv_results.all.obs_y))');
