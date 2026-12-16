@@ -23,5 +23,6 @@ roc_obj = rocmetrics(y_test, pred_score, 1);
 stacked_results.roc_auc(i,j) = roc_obj.AUC;   
 stacked_results.pred_y(cfg.test_set==1,i,j) = pred_y;
 stacked_results.pred_score(cfg.test_set==1,i,j) = pred_score; 
+stacked_results.opt_thresh(i,j) = opt_thresh; % score threshold from training set
 
 end

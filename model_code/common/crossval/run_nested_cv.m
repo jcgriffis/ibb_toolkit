@@ -87,7 +87,7 @@ if cfg.cat_Y == 0 && perm_flag == 0
     [cv_results.all.corr, cv_results.all.corr_pval] = corr(get_summary(cv_results.all.pred_y(tested,:), 2), cv_results.all.obs_y(tested), 'tail', 'right');
     disp(['Full-sample Cross-Validation Correlation Test: r=' num2str(cv_results.all.corr) ', p=' num2str(cv_results.all.corr_pval)]);
 elseif cfg.cat_Y == 1 && perm_flag == 0
-    cv_results.all.confusion = confusionmat(Y(tested), mode(cv_results.all.pred_y(tested,:),2));
+    cv_results.all.confusion = confusionmat(Y(tested), get_majority_labels(cv_results, tested)); % majority vote across repeats (ties broken by score)
     [~, cv_results.all.fisher_pval, cv_results.all.fisher_stat] = fishertest(cv_results.all.confusion);
     cv_results.all.classrate(1) = cv_results.all.confusion(1,1) ./ (cv_results.all.confusion(1,2) + cv_results.all.confusion(1,1));
     cv_results.all.classrate(2) = cv_results.all.confusion(2,2) ./ (cv_results.all.confusion(2,2) + cv_results.all.confusion(2,1));    

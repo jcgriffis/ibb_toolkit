@@ -118,6 +118,7 @@ roc_obj = rocmetrics(y_test, pred_score(:,2), 1);
 cv_results.roc_auc(i,j) = roc_obj.AUC;   
 
 if perm_flag == 0
+    cv_results.opt_thresh(i,j) = opt_thresh; % score threshold from training set
     if strcmp(cfg.model_spec, 'kernsvc')
         cv_results.coeff(:,i,j) = (mdl.Alpha.'*(mdl.SupportVectors.*mdl.SupportVectorLabels)); % Compute betas using sensitivity mapping method (Zhang et al., 2014 - Human Brain Mapping)
     else

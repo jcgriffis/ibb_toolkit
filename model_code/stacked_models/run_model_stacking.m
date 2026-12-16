@@ -42,7 +42,7 @@ if cfg.fit_explanatory_model == 1
             if isfield(cfg, 'use_scores')
                 cfg.X(:,i) = nanmean(cv_results.all.pred_score,2);
             elseif isfield(cfg, 'use_labels')
-                cfg.X(:,i) = mode(cv_results.all.pred_y,2);
+                cfg.X(:,i) = get_majority_labels(cv_results); % majority vote across repeats (ties broken by score)
             else 
                 cfg.X(:,i) = nanmean(cv_results.all.pred_score,2);
             end

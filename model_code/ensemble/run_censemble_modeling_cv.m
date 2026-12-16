@@ -70,6 +70,9 @@ cv_results.roc_auc(i,j) = roc_obj.AUC;
 
 if perm_flag == 0
 
+    % Score threshold from training set
+    cv_results.opt_thresh(i,j) = opt_thresh;
+
     % Get predictor importances
     if strcmp(mdl.ModelParameters.Method, 'Bag')
         cv_results.coeff(:,i,j) = oobPermutedPredictorImportance(mdl, 'Options', statset('UseParallel', cfg.parallel));
