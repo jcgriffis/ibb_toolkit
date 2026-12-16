@@ -89,8 +89,8 @@ Y = check_Y_data(X, Y, cfg);
 if cfg.cat_Y == 1
     if isfield(cfg, 'proportional_costs') && isfield(cfg, 'cost')
         if cfg.proportional_costs == 1
-           n_neg = numel(find(cfg.Y==-1));
-           n_pos = numel(find(cfg.Y==1));
+           n_neg = numel(find(Y==-1));
+           n_pos = numel(find(Y==1));
            cfg.cost = [0, n_neg./n_pos; 1, 0];
         end
     end
