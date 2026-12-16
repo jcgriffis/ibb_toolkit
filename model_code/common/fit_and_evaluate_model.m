@@ -96,6 +96,18 @@ if cfg.cross_validation == 1
             error('cfg.cv.holdout must be a proportion between 0 and 1 (e.g., 0.2 for a 20% test set).');
         end
         cfg.cv.folds = 1; % one train/test split per repeat
+    elseif strcmp(cfg.cv.cv_type, 'LOOCV')
+        % Leave-one-out partitions are identical on every repeat, and the CV results are preallocated for a
+        % single repeat (preallocate_cv_results). Extra repeats would only duplicate the work, and they grow
+        % the result arrays with zeros (not NaN), which corrupts the out-of-fold predictions summarized
+        % across folds. So LOOCV always uses one repeat.
+        if ~isfield(cfg.cv, 'repeats') || isempty(cfg.cv.repeats) || cfg.cv.repeats ~= 1
+            if isfield(cfg.cv, 'repeats') && ~isempty(cfg.cv.repeats) && cfg.cv.repeats > 1
+                warning(['cfg.cv.repeats = ' num2str(cfg.cv.repeats) ' ignored for LOOCV (leave-one-out ' ...
+                    'partitions are the same on every repeat); using 1 repeat.']);
+            end
+            cfg.cv.repeats = 1;
+        end
     end
     
     % Run cross validation for appropriate model types
