@@ -1026,10 +1026,6 @@ classdef run_modeling_gui < matlab.apps.AppBase
                 app.OuterFolds.Value = 5;
                 app.OuterRepeats.Enable = 1;
                 app.OuterRepeats.Value = 5;
-                app.HpOptFolds.Enable = 1;
-                app.HpOptFolds.Value = 5;
-                app.HpOptRepeats.Enable = 1;
-                app.HpOptRepeats.Value = 5;
             else
                 app.OuterFolds.Enable = 0;
                 app.OuterFolds.Value = 1;
