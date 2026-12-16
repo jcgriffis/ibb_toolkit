@@ -46,7 +46,12 @@ end
 % Model-level p-value
 switch metric
     case 'mse'
-        model_results.perm.model_pval = (sum(round(perf_perm,4) <= round(model_results.mse,4))+1)./(n_perm+1);
+        % Permuted MSEs that equal the observed MSE up to floating-point error count as ties (at least as
+        % extreme). The tolerance is relative to the observed MSE, so the p-value does not depend on the
+        % units of Y (rounding to a fixed number of decimals made every MSE 0 for outcomes on a small scale,
+        % giving p = 1 regardless of model fit)
+        tol = 1e-10 * abs(model_results.mse);
+        model_results.perm.model_pval = (sum(perf_perm <= model_results.mse + tol)+1)./(n_perm+1);
     case 'roc_auc'
         model_results.perm.model_pval = (sum(perf_perm >= model_results.roc_auc)+1)./(n_perm+1);
 end
