@@ -34,8 +34,13 @@ if ~isempty(has_data(has_data==0))
     end
 
     % Same for included subjects
-    cfg.include_subs = cfg.include_subs(has_data);
-    cfg.include_inds = cfg.include_inds(has_data);
+    % (only if defined; cfg may be built without the data import functions)
+    if isfield(cfg, 'include_subs') && ~isempty(cfg.include_subs)
+        cfg.include_subs = cfg.include_subs(has_data);
+    end
+    if isfield(cfg, 'include_inds') && ~isempty(cfg.include_inds)
+        cfg.include_inds = cfg.include_inds(has_data);
+    end
     
 else
     disp(['All subjects still have predictor data after trimming, proceding with analysis for all subjects (N=' num2str(size(X_trim,1))]);
