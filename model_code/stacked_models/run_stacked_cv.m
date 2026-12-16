@@ -110,7 +110,7 @@ end
 
 % Get average confound variance explained 
 if ~isempty(cfg.confounds) && perm_flag == 0
-    cv_results.avg.r2_confound = get_summary(cv_results.r2_confound,3);
+    cv_results.avg.r2_confound = get_summary(cv_results.r2_confound,2); % repeats x folds -> one value per repeat
 end
 
 % Restructure predicted and observed outcomes for outer loop test set 
