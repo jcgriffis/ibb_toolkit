@@ -55,7 +55,18 @@ if perm_flag == 0
     cv_results.beta_0(i,j) = betas(1); % intercept from training set
     cv_results.vip(:,i,j) = vip_score; % VIP scores from training set
     cv_results.optk(i,j) = opt_k; % optimal component number from training set
-    cv_results.hopt_mse(:,i,j) = cv_mse; % component-wise MSE for training set
+    if cfg.optimize_hyperparams == 1
+        % Component-wise MSE for training set (only available when the number of components is optimized).
+        % NaN-padded, because the number of components tested can differ between folds
+        cv_mse = cv_mse(:);
+        if ~isfield(cv_results, 'hopt_mse')
+            cv_results.hopt_mse = NaN(numel(cv_mse), size(cv_results.pred_y,2), size(cv_results.pred_y,3));
+        elseif size(cv_results.hopt_mse,1) < numel(cv_mse)
+            cv_results.hopt_mse(end+1:numel(cv_mse),:,:) = NaN;
+        end
+        cv_results.hopt_mse(:,i,j) = NaN;
+        cv_results.hopt_mse(1:numel(cv_mse),i,j) = cv_mse;
+    end
 end
 
 disp(['Outer Fold Test Set (' num2str(i) ',' num2str(j) ')'])                        
