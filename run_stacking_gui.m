@@ -83,12 +83,12 @@ classdef run_stacking_gui < matlab.apps.AppBase
             %%%% General analysis params
 
             % Standardization
-            if app.StandardizeXCheckBox.Value == 1
-                cfg.standardize = 1;
+            if app.StandardizeXCheckBox.Value == 1 && app.StandardizeYCheckBox.Value == 1
+                cfg.standardize = 3;
             elseif app.StandardizeYCheckBox.Value == 1 && app.StandardizeXCheckBox.Value == 0
                 cfg.standardize = 2;
-            elseif app.StandardizeYCheckBox.Value == 1 && app.StandardizeXCheckBox.Value == 1
-                cfg.standardize = 3;
+            elseif app.StandardizeXCheckBox.Value == 1 && app.StandardizeYCheckBox.Value == 0
+                cfg.standardize = 1;
             else
                 cfg.standardize = 0;
             end            
