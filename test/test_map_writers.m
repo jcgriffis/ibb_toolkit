@@ -1,6 +1,7 @@
 function tests = test_map_writers
 % Checks that statistics that could not be estimated (NaN) do not appear in thresholded output maps,
 % that infinite statistics (Brunner-Munzel tests of groups that do not overlap) do not produce NaN in them,
+% that undefined bootstrap z-statistics of multivariate models (0/0) do not produce NaN in them,
 % and that thresholds are converted to file-name strings without exponent notation
 tests = functiontests(localfunctions);
 end
@@ -118,4 +119,52 @@ for f = {'bmstat_vfwe05.nii', 'bmstat_vfdr05.nii', fullfile('Permutation_Result_
     verifyTrue(testCase, all(isfinite(m(:))), f{1});
     verifyEqual(testCase, double(m((1:n_vox)')), expected, f{1});
 end
+end
+
+function test_bootstrap_nan_zstats_not_in_thresholded_maps(testCase)
+% A coefficient that is 0 in every bootstrap resample (e.g., a LASSO coefficient that is never selected) has a
+% bootstrap z-statistic of 0/0 = NaN and a NaN p-value. Thresholded maps used z .* (p <= alpha), which wrote NaN
+img = zeros(4, 4, 4, 'single');
+niftiwrite(img, 'reference');
+hdr = niftiinfo('reference.nii');
+n_vox = 4;
+
+cfg.model_spec = 'lasso';
+cfg.map_summary = 'max';
+cfg.direction = 'both';
+cfg.fwe_thresh = 0.05;
+cfg.fdr_thresh = 0.05;
+cfg.unc_thresh = 0.001;
+cfg.mask_inds = (1:n_vox)';
+cfg.out_dir = pwd;
+cfg.nifti_format = 'nii';
+cfg.boot.write_boot_images = 1;
+cfg.boot.get_pvals = 1;
+cfg.boot.coeff_fwe = 1;
+cfg.boot.coeff_fdr = 1;
+cfg.boot.write_uncorrected_images = 1;
+cfg.perm.write_perm_images = 0;
+mr.cfg = cfg;
+mr.X_ind = 1:n_vox;
+mr.coeff = [0.52; 0; 0.01; -0.41];
+mr.boot.z_coeff = [5.9; NaN; -0.03; -5.7];     % voxel 2: coefficient 0 in every resample
+mr.boot.p_coeff = [1e-8; NaN; 0.98; 1e-8];
+mr.boot.fwep_coeff = [4e-8; NaN; 0.98; 4e-8];
+mr.boot.fdrp_coeff = mr.boot.fwep_coeff;
+
+write_mlsm_weight_maps(img, hdr, mr);
+cd(fullfile(cfg.out_dir, 'Bootstrap_Result_Images'));
+unthresh = niftiread('zstat_unthresh.nii');
+verifyTrue(testCase, isnan(unthresh(2)));          % unthresholded map still shows the undefined statistic
+expected = single([5.9; 0; 0; -5.7]);
+for f = {'zstat_fwep05.nii', 'zstat_fdrp05.nii', 'zstat_uncp001.nii', ...
+        'coeff_max_rescaled_fwep05.nii', 'coeff_max_rescaled_fdrp05.nii', 'coeff_max_rescaled_uncp001.nii'}
+    m = niftiread(f{1});
+    verifyFalse(testCase, any(isnan(m(:))), f{1});
+end
+for f = {'zstat_fwep05.nii', 'zstat_fdrp05.nii', 'zstat_uncp001.nii'}
+    m = niftiread(f{1});
+    verifyEqual(testCase, m((1:n_vox)'), expected, 'AbsTol', single(1e-5), f{1});
+end
+cd(cfg.out_dir);
 end

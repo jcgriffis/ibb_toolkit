@@ -34,16 +34,22 @@ write_edge_file(model_results.cfg.parcel_table, model_results.cfg.tu_mask, model
 % z-score coefficients
 write_edge_file(model_results.cfg.parcel_table, model_results.cfg.tu_mask, model_results.X_ind, get_summary(model_results.coeff), model_results.cfg.direction, [prefix '_coeff_unthresh']);
 
+% Thresholded maps are built with mask_stat_map rather than by multiplying with the mask: a statistic can be
+% NaN (e.g., bootstrap z-statistics of coefficients that are 0 in every resample, such as LASSO coefficients that
+% are never selected, are 0/0), and NaN * 0 is NaN. mask_stat_map sets values that do not pass, and NaN
+% values, to 0, and writes infinite values that pass as +/-(largest finite absolute value), with a warning.
+% Unthresholded maps are unchanged.
+
 % FWE results for theoretical p-values
 if isfield(model_results, 'coeff_vfwe_pvals')
-    stat = get_summary(model_results.coeff) .* (model_results.coeff_vfwe_pvals <= model_results.cfg.fwe_thresh);
+    stat = mask_stat_map(get_summary(model_results.coeff), model_results.coeff_vfwe_pvals <= model_results.cfg.fwe_thresh, [prefix '_coeff_vfwe' fwe_thresh]);
     out_name = [prefix '_coeff_vfwe' fwe_thresh];
     write_edge_file(model_results.cfg.parcel_table, model_results.cfg.tu_mask, model_results.X_ind, stat, model_results.cfg.direction, out_name);
 end
 
 % FDR results for theoretical p-values
 if isfield(model_results, 'coeff_vfdr_pvals')
-    stat = get_summary(model_results.coeff) .* (model_results.coeff_vfdr_pvals <= model_results.cfg.fdr_thresh);
+    stat = mask_stat_map(get_summary(model_results.coeff), model_results.coeff_vfdr_pvals <= model_results.cfg.fdr_thresh, [prefix '_coeff_vfdr' fdr_thresh]);
     out_name = [prefix '_coeff_vfdr' fdr_thresh '.nii'];
     write_edge_file(model_results.cfg.parcel_table, model_results.cfg.tu_mask, model_results.X_ind, stat, model_results.cfg.direction, out_name);    
 end
@@ -66,33 +72,33 @@ if isfield(model_results.cfg, 'boot') && model_results.cfg.boot.write_boot_image
 
        % FWE correction
         if model_results.cfg.boot.coeff_fwe == 1
-           stat = get_summary(model_results.coeff) .* (model_results.boot.fwep_coeff <= model_results.cfg.fwe_thresh);
+           stat = mask_stat_map(get_summary(model_results.coeff), model_results.boot.fwep_coeff <= model_results.cfg.fwe_thresh, [prefix '_fwep' fwe_thresh]);
            out_name = [prefix '_fwep' fwe_thresh];
            write_edge_file(model_results.cfg.parcel_table, model_results.cfg.tu_mask, model_results.X_ind, stat, model_results.cfg.direction, out_name);
          
-           stat = model_results.boot.z_coeff .* (model_results.boot.fwep_coeff <= model_results.cfg.fwe_thresh);
+           stat = mask_stat_map(model_results.boot.z_coeff, model_results.boot.fwep_coeff <= model_results.cfg.fwe_thresh, ['zstat_fwep' fwe_thresh]);
            out_name = ['zstat_fwep' fwe_thresh];
            write_edge_file(model_results.cfg.parcel_table, model_results.cfg.tu_mask, model_results.X_ind, stat, model_results.cfg.direction, out_name);        
         end
     
         % FDR correction
         if model_results.cfg.boot.coeff_fdr == 1
-           stat = get_summary(model_results.coeff) .* (model_results.boot.fdrp_coeff <= model_results.cfg.fdr_thresh);
+           stat = mask_stat_map(get_summary(model_results.coeff), model_results.boot.fdrp_coeff <= model_results.cfg.fdr_thresh, [prefix '_fdrp' fdr_thresh]);
            out_name = [prefix '_fdrp' fdr_thresh];
            write_edge_file(model_results.cfg.parcel_table, model_results.cfg.tu_mask, model_results.X_ind, stat, model_results.cfg.direction, out_name);           
            
-           stat = model_results.boot.z_coeff.* (model_results.boot.fdrp_coeff <= model_results.cfg.fdr_thresh);
+           stat = mask_stat_map(model_results.boot.z_coeff, model_results.boot.fdrp_coeff <= model_results.cfg.fdr_thresh, ['zstat_fdrp' fdr_thresh]);
            out_name = ['zstat_fdrp' fdr_thresh];
            write_edge_file(model_results.cfg.parcel_table, model_results.cfg.tu_mask, model_results.X_ind, stat, model_results.cfg.direction, out_name);           
         end
         
         % No correction
         if model_results.cfg.boot.write_uncorrected_images == 1
-           stat = get_summary(model_results.coeff) .* (model_results.boot.p_coeff <= model_results.cfg.unc_thresh);
+           stat = mask_stat_map(get_summary(model_results.coeff), model_results.boot.p_coeff <= model_results.cfg.unc_thresh, [prefix '_uncp' unc_thresh]);
            out_name = [prefix '_uncp' unc_thresh];
            write_edge_file(model_results.cfg.parcel_table, model_results.cfg.tu_mask, model_results.X_ind, stat, model_results.cfg.direction, out_name);           
 
-           stat = model_results.boot.z_coeff .* (model_results.boot.p_coeff <= model_results.cfg.unc_thresh);
+           stat = mask_stat_map(model_results.boot.z_coeff, model_results.boot.p_coeff <= model_results.cfg.unc_thresh, ['zstat_uncp' unc_thresh]);
            out_name = ['zstat_uncp' unc_thresh];
            write_edge_file(model_results.cfg.parcel_table, model_results.cfg.tu_mask, model_results.X_ind, stat, model_results.cfg.direction, out_name);                  
         end
@@ -109,21 +115,21 @@ if isfield(model_results.cfg, 'perm') && model_results.cfg.perm.write_perm_image
 
     % Uncorrected voxel p-values
     if model_results.cfg.perm.write_uncorrected_images == 1 && isfield(model_results.perm, 'p_coeff')
-        stat = get_summary(model_results.coeff) .* (model_results.perm.p_coeff <= model_results.cfg.unc_thresh);
+        stat = mask_stat_map(get_summary(model_results.coeff), model_results.perm.p_coeff <= model_results.cfg.unc_thresh, [prefix '_coeff_uncp' unc_thresh]);
         out_name = [prefix '_coeff_uncp' unc_thresh '.nii'];
         write_edge_file(model_results.cfg.parcel_table, model_results.cfg.tu_mask, model_results.X_ind, stat, model_results.cfg.direction, out_name);    
     end
 
     % FWE voxel p-values
     if isfield(model_results.perm, 'fwep_coeff')
-        stat = get_summary(model_results.coeff) .* (model_results.perm.fwep_coeff <= model_results.cfg.fwe_thresh);
+        stat = mask_stat_map(get_summary(model_results.coeff), model_results.perm.fwep_coeff <= model_results.cfg.fwe_thresh, [prefix '_coeff_vfwe' fwe_thresh]);
         out_name = [prefix '_coeff_vfwe' fwe_thresh '.nii'];     
         write_edge_file(model_results.cfg.parcel_table, model_results.cfg.tu_mask, model_results.X_ind, stat, model_results.cfg.direction, out_name);        
     end
     
     % FWE voxel p-values
     if isfield(model_results.perm, 'fdrp_coeff')
-        stat = get_summary(model_results.coeff) .* (model_results.perm.fdrp_coeff <= model_results.cfg.fdr_thresh);
+        stat = mask_stat_map(get_summary(model_results.coeff), model_results.perm.fdrp_coeff <= model_results.cfg.fdr_thresh, [prefix '_coeff_vfdr' fdr_thresh]);
         out_name = [prefix '_coeff_vfdr' fdr_thresh '.nii'];
         write_edge_file(model_results.cfg.parcel_table, model_results.cfg.tu_mask, model_results.X_ind, stat, model_results.cfg.direction, out_name);     
     end
@@ -146,7 +152,7 @@ if isfield(model_results.cfg, 'perm') && model_results.cfg.perm.write_perm_image
                 end
                 coeff_thresh = model_results.coeff;
                 coeff_thresh(abs(coeff_thresh) <= crit) = 0;
-                my_coeff = get_summary(model_results.coeff) .* (coeff_thresh ~= 0);
+                my_coeff = mask_stat_map(get_summary(model_results.coeff), coeff_thresh ~= 0, [prefix '_' crit_vals{i}]);
                 stat = my_coeff;
                 out_name = [prefix '_' crit_vals{i}];
                 write_edge_file(model_results.cfg.parcel_table, model_results.cfg.tu_mask, model_results.X_ind, stat, model_results.cfg.direction, out_name);                
