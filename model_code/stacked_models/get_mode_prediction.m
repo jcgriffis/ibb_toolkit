@@ -10,14 +10,15 @@ opt_thresh = get_optimal_threshold(y_train, roc_obj, cfg.cost);
 
 % Assign labels using optimized threshold
 pred_score = mean(x_test, 2);
-pred_y(:) = 0;
+pred_y = zeros(length(y_test),1); % (pred_y was not defined before it was indexed)
 pred_y(pred_score >= opt_thresh) = 1;
 pred_y(pred_score < opt_thresh) = -1;
 
-% Get model performance measures for regression
-stacked_results.classrate(i,j,1) = numel(intersect(find(pred_y==1), find(y_test==1)))./numel(find(y_test==1));
-stacked_results.classrate(i,j,2) = numel(intersect(find(pred_y==-1), find(y_test==-1)))./numel(find(y_test==-1));
-stacked_results.classrate(i,j,3) = numel(find(pred_y==y_test))./numel(find(y_test));
+% Get classification performance measures (classrate(:,:,1): group -1, classrate(:,:,2): group 1, as for
+% the other classification models)
+stacked_results.classrate(i,j,2) = numel(intersect(find(pred_y==1), find(y_test==1)))./numel(find(y_test==1));
+stacked_results.classrate(i,j,1) = numel(intersect(find(pred_y==-1), find(y_test==-1)))./numel(find(y_test==-1));
+stacked_results.classrate(i,j,3) = numel(find(pred_y==y_test))./length(y_test);
 
 roc_obj = rocmetrics(y_test, pred_score, 1);    
 stacked_results.roc_auc(i,j) = roc_obj.AUC;   
