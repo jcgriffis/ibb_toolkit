@@ -1,36 +1,12 @@
 function model_results = run_bootstrap_plsda(X, Y, cfg, model_results)
 
-% Run bootstrap analysis for PLSDA
+% Run bootstrap analysis for PLS-DA
+% Uses the same code path as fit_explanatory_model (run_bootstrap_models), which returns X and Y to their
+% original scale, re-applies standardization within each resample, and passes all of the required
+% arguments to run_boot_plsda (this function used to call run_boot_plsda without the standardization
+% arguments, which stopped with "'standardize' undefined")
 % Joseph Griffis 2024
 
-% Set parallel options
-if cfg.parallel == 1
-    options = statset('UseParallel', true); % parallel processing
-else
-    options = statset('UseParallel', false); % no parallel processing
-end
-
-%%% Get bootstrapped CIs
-
-% Define bootstrap function
-opt_k = model_results.opt_k; % Optimized component number
-bootfun = @(IV,DV) run_boot_plsda(IV,DV,opt_k); % returns r-squared, betas, and vip
-
-if cfg.parallel == 1
-    % Bootstrap distribution
-    bootstat = tall(bootstrp(cfg.boot.n_boot,bootfun,X,Y,'Options',options));    
-
-    % Observed statistics
-    stat = tall(bootfun(X,Y)');
-else
-    % Bootstrap distribution    
-    bootstat = bootstrp(cfg.boot.n_boot,bootfun,X,Y,'Options',options);    
-
-    % Observed statistics
-    stat = bootfun(X,Y)';  
-end
-
-% Get bootstrapped p-values/CIs/etc.
-model_results = get_boot_statistics(X, Y, stat, bootstat, bootfun, model_results, cfg);
+model_results = run_bootstrap_models(X, Y, cfg, model_results);
 
 end
