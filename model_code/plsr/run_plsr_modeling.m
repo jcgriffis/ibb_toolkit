@@ -4,8 +4,6 @@ function model_results = run_plsr_modeling(X, Y, cfg, model_results)
 % Joseph Griffis 2024
 if cfg.optimize_hyperparams == 1
     disp(cfg.hp_opt.cv_type);
-else 
-    disp(['Using pre-defined model dimensionality, k=' num2str(cfg.opt_k)]);
 end
 
 %%%% run CV hyperparameter optimmization for number of PLS components
@@ -28,6 +26,7 @@ else
     else
         model_results.opt_k = 1;
     end
+    disp(['Using pre-defined model dimensionality, k=' num2str(model_results.opt_k)]);
 end
    
 %%%%% Get fitted model with optimal hyperparameters
