@@ -13,7 +13,7 @@ if cfg.optimize_hyperparams == 1
         
         % Define lambda range and preallocate output
         lambda_range = logspace(-5, 5, 30) ./ size(x_train,1);
-        lambdas = zeros(cfg.hp_opt.repeats,1);
+        losses = zeros(cfg.hp_opt.repeats, numel(lambda_range)); % cross-validation loss for each repeat (rows) and lambda (columns)
         
         % Remove dot indexing for parallel processing
         reg_type = cfg.reg_type;
@@ -35,8 +35,7 @@ if cfg.optimize_hyperparams == 1
                     'Lambda', lambda_range,...
                     'CVPartition', repartition(cv_part),...
                     'BetaTolerance', 0)), @(l) ~any(isnan(l)), 'Lambda optimization (cross-validation loss)');
-                min_idx = lambda_range(loss == min(loss));
-                lambdas(k) = min_idx(1);
+                losses(k,:) = loss(:)';
             end
         else
             for k = 1:cfg.hp_opt.repeats
@@ -52,14 +51,16 @@ if cfg.optimize_hyperparams == 1
                     'Lambda', lambda_range,...
                     'CVPartition', repartition(cv_part),...
                     'BetaTolerance', 0)), @(l) ~any(isnan(l)), 'Lambda optimization (cross-validation loss)');
-                min_idx = lambda_range(loss == min(loss));
-                lambdas(k) = min_idx(1);
+                losses(k,:) = loss(:)';
                 
             end
         end
 
-        % Choose optimal lambda
-        opt_l = mean(lambdas);
+        % Choose the lambda with the lowest cross-validation loss averaged across repeats. (Previously the
+        % arithmetic mean of the best lambda of each repeat was used; on this log-spaced grid that mean is
+        % dominated by the largest values, and can be a lambda that was not the best in any repeat.)
+        [~, opt_idx] = min(mean(losses, 1, 'omitnan'));
+        opt_l = lambda_range(opt_idx);
         
         disp(['Optimal lambda = ' num2str(opt_l) ', fitting model with optimal lambda']);
     
