@@ -77,20 +77,20 @@ end
 rng(cfg.rng_seed, 'twister'); % rng seed
 rng_seed = {cfg.rng_seed, 'twister'};
 
+% If categorical outcome, and default proportional cost option is set, set misclassification costs proportional to class imbalance
+if cfg.cat_Y == 1
+    if isfield(cfg, 'proportional_costs') && isfield(cfg, 'cost')
+        if cfg.proportional_costs == 1
+           n_neg = numel(find(Y==-1));
+           n_pos = numel(find(Y==1));
+           cfg.cost = [0, n_neg./n_pos; 1, 0];
+        end
+    end
+end
+
 % Run cross-validation if indicated
 if cfg.cross_validation == 1
 
-    % If cross-validation is selected, and default proportional cost option is set, set misclassification costs proportional to class imbalance
-    if cfg.cat_Y == 1
-        if isfield(cfg, 'proportional_costs') && isfield(cfg, 'cost')
-            if cfg.proportional_costs == 1
-               n_neg = numel(find(Y==-1));
-               n_pos = numel(find(Y==1));
-               cfg.cost = [0, n_neg./n_pos; 1, 0];
-            end
-        end
-    end
-    
     % Set holdout proportions if relevant
     if strcmp(cfg.cv.cv_type, 'Holdout')
         if ~isfield(cfg.cv, 'holdout') || isempty(cfg.cv.holdout)
