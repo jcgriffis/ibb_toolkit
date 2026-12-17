@@ -3,6 +3,9 @@ function [cv_results] = run_svc_modeling_cv(x_train, y_train, x_test, y_test, i,
 % Use K-fold cross-validation to tune SVC hyper-parameters and fit model in nested CV scheme
 % Joseph Griffis 2023
 
+% Maximum number of attempts for fits that are repeated until valid (cfg.max_fit_attempts; see check_fit_attempts)
+max_attempts = get_max_fit_attempts(cfg);
+
 % Get costs
 S.ClassNames = [1, -1];
 S.ClassificationCosts = cfg.cost;
@@ -46,7 +49,9 @@ if cfg.optimize_hyperparams == 1
     
     % Fit model with optimization
     alpha = []; % sometimes model returns empty results despite convergence
+    n_attempts = 0;
     while isempty(alpha)
+        n_attempts = check_fit_attempts(n_attempts, 'The SVC fit (NaN bias)', max_attempts);
         if params(2).Optimize == true
             mdl = fitcsvm(x_train,y_train,'KernelFunction', cfg.kernel,...
                 'OptimizeHyperparameters', params,...
@@ -82,7 +87,9 @@ else
 
     % Fit model with no optimization
     alpha = []; % sometimes model returns empty results despite convergence
+    n_attempts = 0;
     while isempty(alpha)
+        n_attempts = check_fit_attempts(n_attempts, 'The SVC fit (NaN bias)', max_attempts);
         mdl = fitcsvm(x_train,y_train, 'KernelFunction', cfg.kernel,...
             'Cost', S, fixed_args{:}, 'ShrinkagePeriod', 1000);
         if isnan(mdl.Bias)

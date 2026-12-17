@@ -9,15 +9,18 @@ kernel = cfg.kernel;
 C = model_results.C;
 gamma = model_results.gamma;
 epsilon = model_results.epsilon;
-fit_fun = @(perm_Y) fit_null_svr(X, perm_Y, kernel, C, gamma, epsilon, y_scale);
+max_attempts = get_max_fit_attempts(cfg);
+fit_fun = @(perm_Y) fit_null_svr(X, perm_Y, kernel, C, gamma, epsilon, y_scale, max_attempts);
 model_results = run_model_permutations(X, Y, cfg, model_results, fit_fun, 'mse');
 
 end
 
-function [mse, beta] = fit_null_svr(X, perm_Y, kernel, C, gamma, epsilon, y_scale)
+function [mse, beta] = fit_null_svr(X, perm_Y, kernel, C, gamma, epsilon, y_scale, max_attempts)
 % Refit until the model converges to a valid solution
 null_model = [];
+n_attempts = 0;
 while isempty(null_model) || isnan(null_model.Bias)
+    n_attempts = check_fit_attempts(n_attempts, 'The permutation SVR fit (NaN bias)', max_attempts);
     null_model = fitrsvm(X,perm_Y,'KernelFunction', kernel,...
         'BoxConstraint', C,...
         'KernelScale', gamma,...

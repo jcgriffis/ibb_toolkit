@@ -55,6 +55,7 @@ switch cfg.model_spec
         end
         cfg.hp_opt.bayes_opt = 0;     
         cfg.standardize = 0;
+        cfg.max_fit_attempts = 10; % maximum refits when a fit is invalid (NaN SVM bias or NaN CV loss) before stopping with an error; Inf retries without limit
         addpath(fullfile(cfg.model_dir, 'reglm'));  
     case {'linsvr', 'kernsvr', 'linsvc', 'kernsvc'} % Support vector machines
         if contains(cfg.model_spec, 'lin')
@@ -80,6 +81,7 @@ switch cfg.model_spec
         cfg.hp_opt.opt_iter = 50; % Number of objective function evaluations
         cfg.hp_opt.repartition = false; % Repartition into train/test at each iteration      
         cfg.standardize = 0;
+        cfg.max_fit_attempts = 10; % maximum refits when a fit is invalid (NaN SVM bias or NaN CV loss) before stopping with an error; Inf retries without limit
         addpath(fullfile(cfg.model_dir, 'nlinsvr'));
     case {'rensemble', 'censemble'} % Ensemble predictive models
         if contains(cfg.model_spec, 'censemble')

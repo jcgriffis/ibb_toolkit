@@ -1,7 +1,12 @@
-function [out] = run_boot_svr(X, Y, C, gamma, kfun, epsilon, standardize, method, type)
+function [out] = run_boot_svr(X, Y, C, gamma, kfun, epsilon, standardize, method, type, max_attempts)
 
 % Run bootstrap analyses
+% max_attempts (optional): maximum number of refits if the bias is NaN (cfg.max_fit_attempts; default 10)
 % Joseph Griffis 2024
+
+if nargin < 10
+    max_attempts = []; % check_fit_attempts default
+end
 
 % Standardize
 if standardize == 1
@@ -17,7 +22,9 @@ end
 
 
 alpha = [];
+n_attempts = 0;
 while isempty(alpha)
+    n_attempts = check_fit_attempts(n_attempts, 'The bootstrap SVR fit (NaN bias)', max_attempts);
     % Fit final model with cross-validation optimized hyper-parameters
     mdl = fitrsvm(X,Y,'KernelFunction', kfun,...
     'BoxConstraint', C,...
