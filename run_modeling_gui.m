@@ -13,11 +13,6 @@ classdef run_modeling_gui < matlab.apps.AppBase
         SelectNuisanceRegressorsListBoxLabel  matlab.ui.control.Label
         SelectOutcomeVariableYListBox   matlab.ui.control.ListBox
         SelectOutcomeVariableYListBoxLabel  matlab.ui.control.Label
-        MisclassificationCostsPanel     matlab.ui.container.Panel
-        MisClasCostG1                   matlab.ui.control.NumericEditField
-        Group1EditField_3Label          matlab.ui.control.Label
-        MisClasCostG2                   matlab.ui.control.NumericEditField
-        Group1EditField_4Label          matlab.ui.control.Label
         StatisticalThresholdsPanel      matlab.ui.container.Panel
         FDRLabel                        matlab.ui.control.Label
         FDRThresh                       matlab.ui.control.NumericEditField
@@ -65,7 +60,7 @@ classdef run_modeling_gui < matlab.apps.AppBase
         MatrixButton                    matlab.ui.control.RadioButton
         NIFTIButton                     matlab.ui.control.RadioButton
         CrossValidationOptionsNestedifHyperParameterTuningEnabledPanel  matlab.ui.container.Panel
-        EnableModelStackingCheckBox     matlab.ui.control.CheckBox
+        RetainAllPatientswithDataRequiredforStackedModelsCheckBox  matlab.ui.control.CheckBox
         CVPermIter                      matlab.ui.control.NumericEditField
         PermutationsEditField_2Label    matlab.ui.control.Label
         CVPermPanel                     matlab.ui.container.Panel
@@ -212,7 +207,7 @@ classdef run_modeling_gui < matlab.apps.AppBase
             cfg.optimize_hyperparams = app.OptimizeHyperparametersCheckBox.Value;
             cfg.cross_validation = app.RunCrossValidationCheckBox.Value;         
             cfg.out_dir = string(app.OutDirText.Value);
-            cfg.stacked_model = app.EnableModelStackingCheckBox.Value;
+            cfg.stacked_model = app.RetainAllPatientswithDataRequiredforStackedModelsCheckBox.Value;
 
             % Get default cfg
             cfg = get_default_model_cfg(cfg);
@@ -292,7 +287,7 @@ classdef run_modeling_gui < matlab.apps.AppBase
             end
 
             % Cross-validation
-            if app.EnableModelStackingCheckBox.Value == 1
+            if app.RetainAllPatientswithDataRequiredforStackedModelsCheckBox.Value == 1
                 cfg.cv.stacked_model = 1;
             else
                 cfg.cv.stacked_model = 0;
@@ -393,12 +388,6 @@ classdef run_modeling_gui < matlab.apps.AppBase
                 cfg.strat_var = cfg.Y;
             else
                 cfg.strat_var = [];
-            end
-            
-            % Set misclassification costs if relevant
-            if cfg.cat_Y==1
-                cfg.cost(1,2) = app.MisClasCostG1.Value;
-                cfg.cost(2,1) = app.MisClasCostG2.Value;
             end
             
             % Set grouping flag for T-test
@@ -723,13 +712,6 @@ classdef run_modeling_gui < matlab.apps.AppBase
         % Value changed function: SelectModelDropDown
         function SelectModelDropDownValueChanged(app, event)
                         value = app.SelectModelDropDown.Value;
-            if ~contains(value, ["logistic", "pls_da", "svc", "censemble"])
-                app.MisClasCostG1.Enable = 0;
-                app.MisClasCostG2.Enable = 0;
-            else
-                app.MisClasCostG1.Enable = 1;
-                app.MisClasCostG2.Enable = 1;
-            end
             if app.LesionButton.Value == 1
                 if contains(value, ["logistic", "pls_da", "svc", "censemble"])
                     app.RegressLesionVolumefromYCheckBox.Text = 'Regress Lesion Volume from X';
@@ -851,13 +833,13 @@ classdef run_modeling_gui < matlab.apps.AppBase
                 % Cross-validation options
                 app.CVType.Enable = 0;
                 app.CVPermPanel.Enable = 0;
-                app.EnableModelStackingCheckBox.Enable = 0;
+                app.RetainAllPatientswithDataRequiredforStackedModelsCheckBox.Enable = 0;
                 app.StratifyTrainTestSplitsonYCheckBox.Enable = 0;
                 app.RunCrossValidationCheckBox.Enable = 0;    
                 app.RunCrossValidationCheckBox.Value = 0;
                 app.CVPermIter.Value = 0;
                 app.CVPermIter.Enable = 0;
-                app.EnableModelStackingCheckBox.Value = 0;
+                app.RetainAllPatientswithDataRequiredforStackedModelsCheckBox.Value = 0;
                 app.OuterFolds.Value = 0;
                 app.OuterFolds.Enable = 0;
                 app.OuterRepeats.Value = 0;
@@ -909,7 +891,7 @@ classdef run_modeling_gui < matlab.apps.AppBase
                 % Cross-validation options
                 app.CVType.Enable = 1;
                 app.CVPermPanel.Enable = 1;
-                app.EnableModelStackingCheckBox.Enable = 1;
+                app.RetainAllPatientswithDataRequiredforStackedModelsCheckBox.Enable = 1;
                 app.StratifyTrainTestSplitsonYCheckBox.Enable = 1;
                 app.RunCrossValidationCheckBox.Enable = 1;    
                 app.RunCrossValidationCheckBox.Value = 1;
@@ -919,7 +901,7 @@ classdef run_modeling_gui < matlab.apps.AppBase
                 app.OuterFolds.Value = 5;
                 app.OuterRepeats.Enable = 1;
                 app.OuterRepeats.Value = 5;
-                app.EnableModelStackingCheckBox.Value = 1;
+                app.RetainAllPatientswithDataRequiredforStackedModelsCheckBox.Value = 1;
                 % T-test options
                 app.CatYCheckBox.Visible = 0;
                 app.CatYCheckBox.Enable = 0;
@@ -961,8 +943,9 @@ classdef run_modeling_gui < matlab.apps.AppBase
             end
         end
 
-        % Value changed function: EnableModelStackingCheckBox
-        function EnableModelStackingCheckBoxValueChanged(app, event)
+        % Value changed function: 
+        % RetainAllPatientswithDataRequiredforStackedModelsCheckBox
+        function RetainAllPatientswithDataRequiredforStackedModelsCheckBoxValueChanged(app, event)
             
         end
 
@@ -1278,7 +1261,7 @@ classdef run_modeling_gui < matlab.apps.AppBase
             app.RunCrossValidationCheckBox = uicheckbox(app.CrossValidationOptionsNestedifHyperParameterTuningEnabledPanel);
             app.RunCrossValidationCheckBox.ValueChangedFcn = createCallbackFcn(app, @RunCrossValidationCheckBoxValueChanged, true);
             app.RunCrossValidationCheckBox.Text = 'Run Cross-Validation';
-            app.RunCrossValidationCheckBox.Position = [7 124 135 22];
+            app.RunCrossValidationCheckBox.Position = [4 110 135 22];
             app.RunCrossValidationCheckBox.Value = true;
 
             % Create CVPermPanel
@@ -1306,12 +1289,12 @@ classdef run_modeling_gui < matlab.apps.AppBase
             app.CVPermIter.Position = [490 68 37 22];
             app.CVPermIter.Value = 50;
 
-            % Create EnableModelStackingCheckBox
-            app.EnableModelStackingCheckBox = uicheckbox(app.CrossValidationOptionsNestedifHyperParameterTuningEnabledPanel);
-            app.EnableModelStackingCheckBox.ValueChangedFcn = createCallbackFcn(app, @EnableModelStackingCheckBoxValueChanged, true);
-            app.EnableModelStackingCheckBox.Text = 'Enable Model Stacking';
-            app.EnableModelStackingCheckBox.Position = [7 97 145 22];
-            app.EnableModelStackingCheckBox.Value = true;
+            % Create RetainAllPatientswithDataRequiredforStackedModelsCheckBox
+            app.RetainAllPatientswithDataRequiredforStackedModelsCheckBox = uicheckbox(app.CrossValidationOptionsNestedifHyperParameterTuningEnabledPanel);
+            app.RetainAllPatientswithDataRequiredforStackedModelsCheckBox.ValueChangedFcn = createCallbackFcn(app, @RetainAllPatientswithDataRequiredforStackedModelsCheckBoxValueChanged, true);
+            app.RetainAllPatientswithDataRequiredforStackedModelsCheckBox.Text = {'Retain All Patients with Data'; '(Required for Stacked Models)'};
+            app.RetainAllPatientswithDataRequiredforStackedModelsCheckBox.Position = [4 69 185 30];
+            app.RetainAllPatientswithDataRequiredforStackedModelsCheckBox.Value = true;
 
             % Create PredictorModalityButtonGroup
             app.PredictorModalityButtonGroup = uibuttongroup(app.UIFigure);
@@ -1600,39 +1583,6 @@ classdef run_modeling_gui < matlab.apps.AppBase
             app.FDRLabel.HorizontalAlignment = 'right';
             app.FDRLabel.Position = [1 8 30 22];
             app.FDRLabel.Text = 'FDR';
-
-            % Create MisclassificationCostsPanel
-            app.MisclassificationCostsPanel = uipanel(app.UIFigure);
-            app.MisclassificationCostsPanel.BorderType = 'none';
-            app.MisclassificationCostsPanel.Title = 'Misclassification Costs';
-            app.MisclassificationCostsPanel.FontWeight = 'bold';
-            app.MisclassificationCostsPanel.Position = [15 10 168 90];
-
-            % Create Group1EditField_4Label
-            app.Group1EditField_4Label = uilabel(app.MisclassificationCostsPanel);
-            app.Group1EditField_4Label.HorizontalAlignment = 'right';
-            app.Group1EditField_4Label.Position = [15 13 52 22];
-            app.Group1EditField_4Label.Text = 'Group -1';
-
-            % Create MisClasCostG2
-            app.MisClasCostG2 = uieditfield(app.MisclassificationCostsPanel, 'numeric');
-            app.MisClasCostG2.Limits = [0 100];
-            app.MisClasCostG2.Enable = 'off';
-            app.MisClasCostG2.Position = [74 13 22 22];
-            app.MisClasCostG2.Value = 1;
-
-            % Create Group1EditField_3Label
-            app.Group1EditField_3Label = uilabel(app.MisclassificationCostsPanel);
-            app.Group1EditField_3Label.HorizontalAlignment = 'right';
-            app.Group1EditField_3Label.Position = [13 40 55 22];
-            app.Group1EditField_3Label.Text = 'Group +1';
-
-            % Create MisClasCostG1
-            app.MisClasCostG1 = uieditfield(app.MisclassificationCostsPanel, 'numeric');
-            app.MisClasCostG1.Limits = [0 1000];
-            app.MisClasCostG1.Enable = 'off';
-            app.MisClasCostG1.Position = [74 40 22 22];
-            app.MisClasCostG1.Value = 1;
 
             % Create SelectOutcomeVariableYListBoxLabel
             app.SelectOutcomeVariableYListBoxLabel = uilabel(app.UIFigure);
