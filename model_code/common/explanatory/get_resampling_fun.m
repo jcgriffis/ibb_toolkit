@@ -40,9 +40,9 @@ switch cfg.model_spec
     case {'logistic_ridge', 'logistic_lasso', 'rlinsvc'}
         resample_fun = @(IV, DV) run_boot_classmdl(IV, DV, model_results.Lambda, cfg.learner, cfg.reg_type, cfg.cost, cfg.standardize, cfg.standardize_method, cfg.standardize_type);
     case {'linsvr', 'kernsvr'}
-        resample_fun = @(IV,DV) run_boot_svr(IV,DV,model_results.C,model_results.gamma,cfg.kernel,model_results.epsilon,cfg.standardize,cfg.standardize_method, cfg.standardize_type); 
+        resample_fun = @(IV,DV) run_boot_svr(IV,DV,model_results.C,model_results.gamma,cfg.kernel,model_results.epsilon,cfg.standardize,cfg.standardize_method, cfg.standardize_type, get_max_fit_attempts(cfg)); 
     case {'linsvc', 'kernsvc'}
-        resample_fun = @(IV,DV) run_boot_svc(IV,DV,model_results.C,model_results.gamma,cfg.kernel,cfg.standardize,cfg.cost,cfg.standardize_method,cfg.standardize_type);
+        resample_fun = @(IV,DV) run_boot_svc(IV,DV,model_results.C,model_results.gamma,cfg.kernel,cfg.standardize,cfg.cost,cfg.standardize_method,cfg.standardize_type,get_max_fit_attempts(cfg));
     otherwise
         error(['Bootstrap/jack-knife analysis is not supported for model_spec = ' cfg.model_spec]);
 end

@@ -3,6 +3,9 @@ function [model_results] = run_svr_modeling(X, Y, cfg, model_results)
 % Use K-fold cross-validation to tune SVR hyper-parameters
 % Joseph Griffis 2023
 
+% Maximum number of attempts for fits that are repeated until valid (cfg.max_fit_attempts; see check_fit_attempts)
+max_attempts = get_max_fit_attempts(cfg);
+
 % Set parameters for optimization
 if cfg.optimize_hyperparams == 1
     params = hyperparameters('fitrsvm', X, Y);
@@ -50,7 +53,7 @@ if cfg.optimize_hyperparams == 1
     alpha = []; % sometimes model returns empty results despite convergence
     n_attempts = 0;
     while isempty(alpha)
-        n_attempts = check_fit_attempts(n_attempts, 'The SVR fit (NaN bias)');
+        n_attempts = check_fit_attempts(n_attempts, 'The SVR fit (NaN bias)', max_attempts);
         if params(2).Optimize == true
             mdl_final = fitrsvm(X,Y,'KernelFunction', cfg.kernel,...
                 'OptimizeHyperparameters', params,...
@@ -80,7 +83,7 @@ else
     alpha = []; % sometimes model returns empty results despite convergence
     n_attempts = 0;
     while isempty(alpha)
-        n_attempts = check_fit_attempts(n_attempts, 'The SVR fit (NaN bias)');
+        n_attempts = check_fit_attempts(n_attempts, 'The SVR fit (NaN bias)', max_attempts);
         mdl_final = fitrsvm(X,Y,'KernelFunction', cfg.kernel, fixed_args{:}, 'ShrinkagePeriod', 1000);
         if isnan(mdl_final.Bias)
             alpha = [];

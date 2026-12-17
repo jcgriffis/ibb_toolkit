@@ -1,7 +1,12 @@
-function [out] = run_boot_svc(X, Y, C, gamma, kfun, standardize, cost, method, type)
+function [out] = run_boot_svc(X, Y, C, gamma, kfun, standardize, cost, method, type, max_attempts)
 
 % Run bootstrap analyses
+% max_attempts (optional): maximum number of refits if the bias is NaN (cfg.max_fit_attempts; default 10)
 % Joseph Griffis 2024
+
+if nargin < 10
+    max_attempts = []; % check_fit_attempts default
+end
 
 % Standardize
 if standardize == 1 || standardize == 3
@@ -15,7 +20,7 @@ S.ClassificationCosts = cost;
 alpha = [];
 n_attempts = 0;
 while isempty(alpha)
-    n_attempts = check_fit_attempts(n_attempts, 'The bootstrap SVC fit (NaN bias)');
+    n_attempts = check_fit_attempts(n_attempts, 'The bootstrap SVC fit (NaN bias)', max_attempts);
     % Fit final model with cross-validation optimized hyper-parameters
     mdl = fitcsvm(X,Y,'KernelFunction', kfun,...
     'BoxConstraint', C,...

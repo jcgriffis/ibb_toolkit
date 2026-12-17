@@ -4,6 +4,9 @@ function [cv_results] = run_reg_linear_modeling_cv(x_train, y_train, x_test, y_t
 % and predict scores for test set
 % Joseph Griffis 2023
 
+% Maximum number of attempts for fits that are repeated until valid (cfg.max_fit_attempts; see check_fit_attempts)
+max_attempts = get_max_fit_attempts(cfg);
+
 if cfg.optimize_hyperparams == 1
     
     %%%% Do hyperparameter optimization and fit model
@@ -29,7 +32,7 @@ if cfg.optimize_hyperparams == 1
                 
                 n_attempts = 0;
                 while sum(isnan(loss)) > 0
-                    n_attempts = check_fit_attempts(n_attempts, 'Hyper-parameter cross-validation of the regularized linear model (NaN loss)');
+                    n_attempts = check_fit_attempts(n_attempts, 'Hyper-parameter cross-validation of the regularized linear model (NaN loss)', max_attempts);
                     % Repartition
                     my_part = repartition(cv_part);
                     
@@ -58,7 +61,7 @@ if cfg.optimize_hyperparams == 1
                 
                 n_attempts = 0;
                 while sum(isnan(loss)) > 0
-                    n_attempts = check_fit_attempts(n_attempts, 'Hyper-parameter cross-validation of the regularized linear model (NaN loss)');
+                    n_attempts = check_fit_attempts(n_attempts, 'Hyper-parameter cross-validation of the regularized linear model (NaN loss)', max_attempts);
                     disp(['Hyper-parameter optimization iteration:' num2str(k) '/' num2str(cfg.hp_opt.repeats)]) 
                     
                     % Repartition train/test

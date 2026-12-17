@@ -10,17 +10,18 @@ S.ClassificationCosts = cfg.cost;
 kernel = cfg.kernel;
 C = model_results.C;
 gamma = model_results.gamma;
-fit_fun = @(perm_Y) fit_null_svc(X, perm_Y, kernel, C, gamma, S);
+max_attempts = get_max_fit_attempts(cfg);
+fit_fun = @(perm_Y) fit_null_svc(X, perm_Y, kernel, C, gamma, S, max_attempts);
 model_results = run_model_permutations(X, Y, cfg, model_results, fit_fun, 'roc_auc');
 
 end
 
-function [roc_auc, beta] = fit_null_svc(X, perm_Y, kernel, C, gamma, S)
+function [roc_auc, beta] = fit_null_svc(X, perm_Y, kernel, C, gamma, S, max_attempts)
 % Refit until the model converges to a valid solution
 null_model = [];
 n_attempts = 0;
 while isempty(null_model) || isnan(null_model.Bias)
-    n_attempts = check_fit_attempts(n_attempts, 'The permutation SVC fit (NaN bias)');
+    n_attempts = check_fit_attempts(n_attempts, 'The permutation SVC fit (NaN bias)', max_attempts);
     null_model = fitcsvm(X,perm_Y,'KernelFunction', kernel,...
         'BoxConstraint', C,...
         'KernelScale', gamma, ...

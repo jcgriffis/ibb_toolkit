@@ -54,6 +54,7 @@ switch cfg.model_spec
             cfg.reg_type = 'ridge'; % L2 ridge regularization
         end
         cfg.hp_opt.bayes_opt = 0;     
+        cfg.max_fit_attempts = 10; % maximum refits when a fit is invalid (NaN SVM bias or NaN CV loss) before stopping with an error; Inf retries without limit
         addpath(fullfile(cfg.model_dir, 'reglm'));  
         if ~contains(cfg.model_spec, {'svc', 'logistic'})
             cfg.standardize = 3;
@@ -85,6 +86,7 @@ switch cfg.model_spec
         cfg.hp_opt.bayes_opt = 1; % Do Bayesian hyper-parameter optimization
         cfg.hp_opt.opt_iter = 100; % Number of objective function evaluations
         cfg.hp_opt.repartition = true; % Repartition into train/test at each iteration         
+        cfg.max_fit_attempts = 10; % maximum refits when a fit is invalid (NaN SVM bias or NaN CV loss) before stopping with an error; Inf retries without limit
         addpath(fullfile(cfg.model_dir, 'nlinsvr'));
         if contains(cfg.model_spec, 'svc')
             cfg.standardize = 1;

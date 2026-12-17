@@ -8,16 +8,18 @@ function n_attempts = check_fit_attempts(n_attempts, description, max_attempts)
 % hyper-parameters and kernel scale, or leave-one-out partitions), every refit gives the same invalid
 % result, and the loop would never end. Call this at the start of each pass through the loop:
 %
+%   max_attempts = get_max_fit_attempts(cfg); % cfg.max_fit_attempts, or 10
 %   n_attempts = 0;
 %   while <result not valid>
-%       n_attempts = check_fit_attempts(n_attempts, 'The SVR fit (NaN bias)');
+%       n_attempts = check_fit_attempts(n_attempts, 'The SVR fit (NaN bias)', max_attempts);
 %       <fit>
 %   end
 %
 % Inputs:
 %   n_attempts   - number of attempts made so far
 %   description  - what was fitted and why it is invalid (used in the error message)
-%   max_attempts - (optional) maximum number of attempts (default 10)
+%   max_attempts - (optional) maximum number of attempts (default 10, also if empty). Callers pass
+%                  cfg.max_fit_attempts (see get_max_fit_attempts); Inf retries without limit
 % Output:
 %   n_attempts   - updated number of attempts
 %
