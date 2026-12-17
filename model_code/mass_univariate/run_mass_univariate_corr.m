@@ -44,11 +44,7 @@ if isempty(cfg.confounds)
         warning('ibb_toolkit:cpmSkipped', 'No predictor has a defined correlation with the outcome; the CPM model was not fitted.');
     else
         cpm_train = X*cpm_weights;
-        if numel(unique(Y)) > 2
-            mdl = fitlm(cpm_train, Y);
-        else
-            mdl = fitlm(Y, cpm_train, 'CategoricalVars', 'x1');
-        end
+        mdl = fitlm(cpm_train, Y);
         model_results.cpm_mdl = mdl;
     end
 end
