@@ -82,7 +82,7 @@ if cfg.optimize_hyperparams == 1
     else
             disp('Optimizing lambda with Bayesian optmization');
             
-            model_results.hp_opt = get_regmdl_hp_opts(cfg, length(Y));
+            model_results.hp_opt = get_hp_opts(cfg, length(Y));
       
             mdl_final = fitrlinear(X,Y,...
             'ObservationsIn', 'rows',...

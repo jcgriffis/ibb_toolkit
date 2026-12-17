@@ -46,6 +46,14 @@ else
     % Defaults for CLI/Plot output
     hp_opt.Verbose=0;
     hp_opt.ShowPlots=false;
+
+    % Number of objective function evaluations and repartitioning (MATLAB defaults if not set in cfg)
+    if ~isfield(cfg.hp_opt, 'opt_iter') || isempty(cfg.hp_opt.opt_iter)
+        cfg.hp_opt.opt_iter = 30;
+    end
+    if ~isfield(cfg.hp_opt, 'repartition') || isempty(cfg.hp_opt.repartition)
+        cfg.hp_opt.repartition = false;
+    end
     
     % Cross-validation Settings
     switch cfg.hp_opt.cv_type
