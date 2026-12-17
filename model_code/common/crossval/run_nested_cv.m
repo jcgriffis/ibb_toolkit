@@ -4,7 +4,8 @@ function cv_results = run_nested_cv(X, Y, cfg, perm_flag)
 % Joseph Griffis 2024
 
 % Set repeats to 1 if set to 0 or not set so it doesn't break
-if cfg.cv.repeats == 0 || isempty(cfg.cv.repeats)
+% (isempty must be checked first: [] == 0 is empty, which || cannot convert to a logical scalar)
+if ~isfield(cfg.cv, 'repeats') || isempty(cfg.cv.repeats) || cfg.cv.repeats == 0
     cfg.cv.repeats = 1;
 end
 
