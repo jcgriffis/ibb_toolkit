@@ -28,9 +28,7 @@ else
 end
 
 % Check to make sure repeats is non-zero
-if isfield(cfg.hp_opt, 'repeats') && cfg.hp_opt.repeats == 0
-    cfg.hp_opt.repeats = 1;
-elseif ~isfield(cfg.hp_opt, 'repeats')
+if ~isfield(cfg.hp_opt, 'repeats') || isempty(cfg.hp_opt.repeats) || cfg.hp_opt.repeats == 0
     cfg.hp_opt.repeats = 1;
 end
 
