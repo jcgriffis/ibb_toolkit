@@ -17,5 +17,10 @@ end
 if contains(my_path, fullfile(model_dir, 'mass_univariate'))
     rmpath(genpath(fullfile(model_dir, 'mass_univariate')));
 end
+if contains(my_path, fullfile(model_dir, 'ensemble'))
+    rmpath(genpath(fullfile(model_dir, 'ensemble')));
+end
+% (stacked_models is not removed: the stacking GUI adds it before calling get_default_stack_cfg, which calls this
+% function and only re-adds stacked_models for some stacked model types)
 
 end
