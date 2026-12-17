@@ -78,6 +78,32 @@ for i = 1:size(D.X,2)
 end
 end
 
+function test_run_ttests_group_on_y_recodes_outcome(testCase)
+% Outcome groups coded 0/1 (or with any two values) give the same results as groups coded -1/1
+% (they used to give NaN for every voxel when cfg.cat_Y = 0, the default for t-tests)
+D = testCase.TestData.D;
+n_perm = 10;
+cfg = make_test_cfg(D, n_perm);
+cfg.group_var = 'Y';
+cfg.model_spec = 'ttest';
+cfg.vartype = 'unequal';
+rng(4);
+t_perm_ref = run_and_load_perm(@() run_ttests(D.X, D.Ygrp, cfg, struct()), 't_perm');
+mr_ref = run_ttests(D.X, D.Ygrp, cfg, struct());
+for Y = {D.Ybin, logical(D.Ybin), 3*D.Ybin + 2}
+    rng(4);
+    t_perm = run_and_load_perm(@() run_ttests(D.X, Y{1}, cfg, struct()), 't_perm');
+    mr = run_ttests(D.X, Y{1}, cfg, struct());
+    verifyFalse(testCase, any(isnan(mr.tstat)));
+    verifyEqual(testCase, mr.tstat, mr_ref.tstat, 'AbsTol', 1e-12);
+    verifyEqual(testCase, mr.coeff_pvals, mr_ref.coeff_pvals, 'AbsTol', 1e-12);
+    verifyEqual(testCase, t_perm, t_perm_ref, 'AbsTol', 1e-12);
+    verifyEqual(testCase, mr.obs_y, D.Ygrp);
+end
+cfg.permutation = 0;
+verifyError(testCase, @() run_ttests(D.X, mod((1:D.n)', 3), cfg, struct()), ?MException);
+end
+
 %% Correlations and proportional subtraction
 
 function test_perm_partial_correlation_matches_loop(testCase)
