@@ -301,10 +301,15 @@ if cfg.optimize_hyperparams == 1
             hp_opt_text = [' Hyper-parameter optimization was performed to determine the ' param_names ' using leave-one-out cross-validation.'];
         end
     else
-        if cfg.hp_opt.repartition == 1
-            hp_opt_text = [' Hyper-parameter optimization was performed to determine the ' param_names ' via ' cfg.hp_opt.cv_type ' cross-validation using Bayesian optimization with ' num2str(cfg.hp_opt.opt_iter) ' objective iterations and repartitioning at each iteration.'];
+        opt_iter = 30; % defaults used by get_hp_opts if not set in cfg
+        if isfield(cfg.hp_opt, 'opt_iter') && ~isempty(cfg.hp_opt.opt_iter)
+            opt_iter = cfg.hp_opt.opt_iter;
+        end
+        repartition = isfield(cfg.hp_opt, 'repartition') && ~isempty(cfg.hp_opt.repartition) && cfg.hp_opt.repartition == 1;
+        if repartition && ~strcmp(cfg.hp_opt.cv_type, 'LOOCV')
+            hp_opt_text = [' Hyper-parameter optimization was performed to determine the ' param_names ' via ' char(cfg.hp_opt.cv_type) ' cross-validation using Bayesian optimization with ' num2str(opt_iter) ' objective iterations and repartitioning at each iteration.'];
         else
-            hp_opt_text = [' Hyper-parameter optimization was performed ' param_names ' via ' cfg.hp_opt.cv_type ' cross-validation using Bayesian optimization with ' num2str(cfg.hp_opt.opt_iter) ' objective iterations.'];
+            hp_opt_text = [' Hyper-parameter optimization was performed to determine the ' param_names ' via ' char(cfg.hp_opt.cv_type) ' cross-validation using Bayesian optimization with ' num2str(opt_iter) ' objective iterations.'];
         end
     end
 end
