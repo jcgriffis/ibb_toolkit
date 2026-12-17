@@ -32,6 +32,9 @@ elseif ~isempty(cfg.confounds) && cfg.cat_Y == 1 && ~contains(cfg.model_spec, {'
 
 elseif ~isempty(cfg.confounds) && contains(cfg.model_spec, {'munilr', 'muniolsr', 'munimnr', 'municorr'})
     disp('For selected modeling strategy, confounds are included as nuisance covariates in the model.');
+elseif ~isempty(cfg.confounds) && strcmp(cfg.model_spec, 'prop_sub')
+    warning('ibb_toolkit:propSubConfounds', ['Proportional subtraction analyses do not adjust for confounds; ' ...
+        'the %d confound variable(s) in cfg.confounds are ignored.'], size(cfg.confounds, 2));
 else
     disp('No confounds included, proceeding with main analysis');
 end
