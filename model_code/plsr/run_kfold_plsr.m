@@ -64,7 +64,7 @@ if ~isempty(cfg.strat_var) || use_holdout
 
     % pre-allocate outputs
     n_comp = min(n_comp, min(c.TrainSize) - 1); % Ensure n_comp is less than the smallest training fold-1
-    all_mse = zeros(length(cfg.hp_opt.repeats), n_comp);
+    all_mse = NaN(cfg.hp_opt.repeats, n_comp); % one row per repeat
 
     for i = 1:cfg.hp_opt.repeats
         disp(['Running cross-validation iteration: ' num2str(i) '/' num2str(cfg.hp_opt.repeats)]);
