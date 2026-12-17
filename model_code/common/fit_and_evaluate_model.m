@@ -33,6 +33,9 @@ if isfield(cfg, 'dtlvc') && cfg.dtlvc == 1
     elseif strcmp(cfg.model_spec, 'ttest') && isfield(cfg, 'group_var') && strcmp(cfg.group_var, 'X')
         error(['Direct total lesion volume control (dTLVC) cannot be used with t-tests grouped on X, which group ' ...
             'observations by lesion status (X == 1 vs. X == 0). Set cfg.dtlvc = 0 (untick "Apply dTLVC" in the GUI).']);
+    elseif strcmp(cfg.model_spec, 'prop_sub')
+        error(['Direct total lesion volume control (dTLVC) cannot be used with proportional subtraction analyses, which ' ...
+            'compute the proportion of observations with X == 1 in each group. Set cfg.dtlvc = 0.']);
     end
 end
 

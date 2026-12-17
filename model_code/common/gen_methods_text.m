@@ -102,7 +102,7 @@ if cfg.dtlvc == 1
 end
 
 % Confounds
-if ~isempty(cfg.confounds) && ~contains(cfg.model_spec, {'munilr', 'muniolsr', 'munimnr', 'municorr'})
+if ~isempty(cfg.confounds) && ~contains(cfg.model_spec, {'munilr', 'muniolsr', 'munimnr', 'municorr', 'prop_sub'}) % (proportional subtraction ignores confounds)
     if ~isfield(cfg, 'confound_names')
         if cfg.cross_validation == 1
             mdl_text = [mdl_text, ' Confound regression was performed to remove variance associated with user-defined nuisance regressors from the outcome variable. For cross-validation analyses, this was done in the training set(s) prior to training the model(s), and the resulting model(s) were applied to the outcome data from the test set(s) before obtaining predicted outcomes.'];

@@ -1,5 +1,10 @@
 function model_results = run_proportional_subtraction(X, Y, cfg, model_results)
 
+% Proportional subtraction: the proportion of observations with X == 1 (e.g., lesioned) in each outcome group,
+% and the difference between groups (+1 minus -1). Requires a binary (0/1) predictor matrix.
+
+check_binary_X(X, 'Proportional subtraction');
+
 % Get proportional overlap for each group
 model_results.overlap_g0 = sum(X(Y==-1,:),1) ./ numel(Y(Y==-1));
 model_results.overlap_g1 = sum(X(Y==1,:),1) ./ numel(Y(Y==1));
