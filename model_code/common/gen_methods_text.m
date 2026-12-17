@@ -295,6 +295,9 @@ if cfg.optimize_hyperparams == 1
         elseif strcmp(cfg.hp_opt.cv_type, 'LOOCV')
             hp_opt_text = [' Hyper-parameter optimization was performed to determine the ' param_names ' using leave-one-out cross-validation.'];
         end
+        if any(strcmp(cfg.model_spec, {'lasso', 'ridge', 'logistic_lasso', 'logistic_ridge', 'rlinsvr', 'rlinsvc'}))
+            hp_opt_text = [hp_opt_text ' Thirty log-spaced lambda values were evaluated, and the value with the lowest cross-validation loss (averaged across repetitions) was selected.'];
+        end
     else
         if cfg.hp_opt.repartition == 1
             hp_opt_text = [' Hyper-parameter optimization was performed to determine the ' param_names ' via ' cfg.hp_opt.cv_type ' cross-validation using Bayesian optimization with ' num2str(cfg.hp_opt.opt_iter) ' objective iterations and repartitioning at each iteration.'];
