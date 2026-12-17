@@ -287,10 +287,10 @@ if cfg.optimize_hyperparams == 1
         elseif strcmp(cfg.hp_opt.cv_type, 'Holdout')
             if cfg.hp_opt.repeats > 1 
                 hp_opt_text = [' Hyper-parameter optimization was performed to determine the ' param_names ' using ' num2str(cfg.hp_opt.repeats) ' repetitions of '...
-                    num2str(cfg.hp_opt.holdout) '% holdout cross-validation with repartitioning at each repetition.'];
+                    num2str(cfg.hp_opt.holdout .* 100) '% holdout cross-validation with repartitioning at each repetition.'];
             else
                 hp_opt_text = [' Hyper-parameter optimization was performed to determine the ' param_names ' using ' ...
-                    num2str(cfg.hp_opt.holdout .* 100) 'holdout cross-validation with repartitioning at each repetition.'];
+                    num2str(cfg.hp_opt.holdout .* 100) '% holdout cross-validation.'];
             end        
         elseif strcmp(cfg.hp_opt.cv_type, 'LOOCV')
             hp_opt_text = [' Hyper-parameter optimization was performed to determine the ' param_names ' using leave-one-out cross-validation.'];

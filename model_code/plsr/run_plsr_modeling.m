@@ -13,12 +13,18 @@ if cfg.optimize_hyperparams == 1
             disp('Running LOOCV optimization for PLS components...');
             [model_results.opt_k, model_results.hp_opt_mse] = run_loocv_plsr(X, Y, cfg); % loo cv to identify opt_k for fixed effects and get out-of-sample prediction
             disp(['The optimal number of PLS components is ' num2str(model_results.opt_k) '. Fitting full model with optimal components.']);
-        case 'KFold' % K-Fold 
-            disp('Running KFold optimization for PLS component');
-            disp(['Number of folds: ' num2str(cfg.hp_opt.folds)]);
-            disp(['Number of repeated ' num2str(cfg.hp_opt.folds) '-fold splits: ' num2str(cfg.hp_opt.repeats)]);
+        case {'KFold', 'Holdout'} % K-Fold or repeated hold-out
+            if strcmp(cfg.hp_opt.cv_type, 'Holdout')
+                disp('Running repeated hold-out optimization for PLS components');
+            else
+                disp('Running KFold optimization for PLS component');
+                disp(['Number of folds: ' num2str(cfg.hp_opt.folds)]);
+            end
+            disp(['Number of repeated splits: ' num2str(cfg.hp_opt.repeats)]);
             [model_results.opt_k, model_results.hp_opt_mse] = run_kfold_plsr(X, Y, cfg); % k-fold cv to identify opt_k for fixed effects and get out-of-sample prediction
             disp(['The optimal number of PLS components is ' num2str(model_results.opt_k) '. Fitting full model with optimal components.']);
+        otherwise
+            error(['Unsupported hyper-parameter cross-validation type for PLS models: ' char(cfg.hp_opt.cv_type) '. Use ''KFold'', ''Holdout'', or ''LOOCV''.']);
     end
 else
     if isfield(cfg, 'opt_k')

@@ -315,8 +315,9 @@ end
 if cfg.optimize_hyperparams == 1
 
     % Cross-validation results (for hyper-parameter tuning)
-    cfg.hp_opt.cv_type = 'KFold'; % cross-validation, can be KFold or LOOCV
+    cfg.hp_opt.cv_type = 'KFold'; % cross-validation, can be KFold, Holdout or LOOCV
     cfg.hp_opt.folds = 5; % if cv_type is KFold, number of folds 
+    cfg.hp_opt.holdout = 0.2; % if cv_type is Holdout, test-set proportion for each split
 
     switch cfg.model_spec
         case {'linsvr', 'kernsvr', 'linsvc', 'kernsvc'}
