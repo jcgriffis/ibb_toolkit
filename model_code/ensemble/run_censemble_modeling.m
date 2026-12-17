@@ -14,8 +14,11 @@ if cfg.optimize_hyperparams == 1
     model_results.hp_opt = get_hp_opts(cfg, length(Y));
 
     % Run optimization
-    if iscellstr(cfg.hp_opt.to_optimize)
-        if any(strcmp(cfg.hp_opt.to_optimize, 'Method'))
+    % Hyper-parameters to optimize: names (cell array, or 'auto'/'all', which include the ensemble Method;
+    % 'auto' is the default for methods other than Bag and the boosting methods listed in get_default_model_cfg),
+    % or optimizableVariable objects. If Method is optimized, it is not also passed as a fixed value.
+    if iscellstr(cfg.hp_opt.to_optimize) || ischar(cfg.hp_opt.to_optimize) || isstring(cfg.hp_opt.to_optimize)
+        if any(ismember(lower(cellstr(cfg.hp_opt.to_optimize)), {'method', 'auto', 'all'}))
             mdl_final = fitcensemble(X,Y,'Learners', 'tree',...
                 'OptimizeHyperparameters', cfg.hp_opt.to_optimize,...
                 'HyperparameterOptimizationOptions', model_results.hp_opt,...
@@ -41,6 +44,9 @@ if cfg.optimize_hyperparams == 1
                 'HyperparameterOptimizationOptions', model_results.hp_opt, ...
                 'Cost', S);
         end
+    else
+        error(['cfg.hp_opt.to_optimize must be a cell array of hyper-parameter names, ''auto'', ''all'', ' ...
+            'or an array of optimizableVariable objects (e.g., from hyperparameters()).']);
     end
 else
     mdl_final = fitcensemble(X,Y,'Learners', 'tree',...

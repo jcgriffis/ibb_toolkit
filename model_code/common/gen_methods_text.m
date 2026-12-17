@@ -253,7 +253,12 @@ if cfg.optimize_hyperparams == 1
                 param_names = 'kernel scale parameter';
             end
         case {'rensemble', 'censemble'}
-            if iscellstr(cfg.hp_opt.to_optimize)
+            if (ischar(cfg.hp_opt.to_optimize) || isstring(cfg.hp_opt.to_optimize)) && strcmpi(cfg.hp_opt.to_optimize, 'auto')
+                param_names = 'ensemble method, number of learning cycles, and learning rate'; % what 'auto' optimizes for tree ensembles
+            elseif (ischar(cfg.hp_opt.to_optimize) || isstring(cfg.hp_opt.to_optimize)) && strcmpi(cfg.hp_opt.to_optimize, 'all')
+                param_names = 'ensemble method and all other eligible ensemble hyper-parameters';
+            elseif iscellstr(cfg.hp_opt.to_optimize) || ischar(cfg.hp_opt.to_optimize) || isstring(cfg.hp_opt.to_optimize)
+                cfg.hp_opt.to_optimize = cellstr(cfg.hp_opt.to_optimize);
                 for i = 1:length(cfg.hp_opt.to_optimize)
                     if i == 1
                         param_names = [cfg.hp_opt.to_optimize{i}];
