@@ -13,7 +13,9 @@ S.ClassNames = [1, -1];
 S.ClassificationCosts = cost;
 
 alpha = [];
+n_attempts = 0;
 while isempty(alpha)
+    n_attempts = check_fit_attempts(n_attempts, 'The bootstrap SVC fit (NaN bias)');
     % Fit final model with cross-validation optimized hyper-parameters
     mdl = fitcsvm(X,Y,'KernelFunction', kfun,...
     'BoxConstraint', C,...

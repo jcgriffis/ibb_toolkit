@@ -27,7 +27,9 @@ if cfg.optimize_hyperparams == 1
                 % Pre-define loss as NaNs, occasionally kFoldLoss returns NaN values and breaks the routine
                 loss = ones(length(lambda_range),1).*NaN; 
                 
+                n_attempts = 0;
                 while sum(isnan(loss)) > 0
+                    n_attempts = check_fit_attempts(n_attempts, 'Hyper-parameter cross-validation of the regularized linear model (NaN loss)');
                     % Repartition
                     my_part = repartition(cv_part);
                     
@@ -54,7 +56,9 @@ if cfg.optimize_hyperparams == 1
                 % Pre-define loss as NaNs, occasionally kFoldLoss returns NaN values and breaks the routine
                 loss = ones(length(lambda_range),1).*NaN; 
                 
+                n_attempts = 0;
                 while sum(isnan(loss)) > 0
+                    n_attempts = check_fit_attempts(n_attempts, 'Hyper-parameter cross-validation of the regularized linear model (NaN loss)');
                     disp(['Hyper-parameter optimization iteration:' num2str(k) '/' num2str(cfg.hp_opt.repeats)]) 
                     
                     % Repartition train/test

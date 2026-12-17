@@ -18,7 +18,9 @@ end
 function [roc_auc, beta] = fit_null_svc(X, perm_Y, kernel, C, gamma, S)
 % Refit until the model converges to a valid solution
 null_model = [];
+n_attempts = 0;
 while isempty(null_model) || isnan(null_model.Bias)
+    n_attempts = check_fit_attempts(n_attempts, 'The permutation SVC fit (NaN bias)');
     null_model = fitcsvm(X,perm_Y,'KernelFunction', kernel,...
         'BoxConstraint', C,...
         'KernelScale', gamma, ...

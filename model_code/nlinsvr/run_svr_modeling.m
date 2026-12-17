@@ -48,7 +48,9 @@ if cfg.optimize_hyperparams == 1
     
     % Run optimization
     alpha = []; % sometimes model returns empty results despite convergence
+    n_attempts = 0;
     while isempty(alpha)
+        n_attempts = check_fit_attempts(n_attempts, 'The SVR fit (NaN bias)');
         if params(2).Optimize == true
             mdl_final = fitrsvm(X,Y,'KernelFunction', cfg.kernel,...
                 'OptimizeHyperparameters', params,...
@@ -76,7 +78,9 @@ else
     end
 
     alpha = []; % sometimes model returns empty results despite convergence
+    n_attempts = 0;
     while isempty(alpha)
+        n_attempts = check_fit_attempts(n_attempts, 'The SVR fit (NaN bias)');
         mdl_final = fitrsvm(X,Y,'KernelFunction', cfg.kernel, fixed_args{:}, 'ShrinkagePeriod', 1000);
         if isnan(mdl_final.Bias)
             alpha = [];

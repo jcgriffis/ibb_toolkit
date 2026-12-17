@@ -17,7 +17,9 @@ end
 
 
 alpha = [];
+n_attempts = 0;
 while isempty(alpha)
+    n_attempts = check_fit_attempts(n_attempts, 'The bootstrap SVR fit (NaN bias)');
     % Fit final model with cross-validation optimized hyper-parameters
     mdl = fitrsvm(X,Y,'KernelFunction', kfun,...
     'BoxConstraint', C,...

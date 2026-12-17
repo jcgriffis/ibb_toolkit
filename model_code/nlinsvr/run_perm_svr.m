@@ -17,7 +17,9 @@ end
 function [mse, beta] = fit_null_svr(X, perm_Y, kernel, C, gamma, epsilon, y_scale)
 % Refit until the model converges to a valid solution
 null_model = [];
+n_attempts = 0;
 while isempty(null_model) || isnan(null_model.Bias)
+    n_attempts = check_fit_attempts(n_attempts, 'The permutation SVR fit (NaN bias)');
     null_model = fitrsvm(X,perm_Y,'KernelFunction', kernel,...
         'BoxConstraint', C,...
         'KernelScale', gamma,...
