@@ -10,8 +10,8 @@ else
     z_stats = (stat - bias)./std(bootstat,0,1);
 end
 
-% Convert z-values to p-values
-p_boot = 2.*(1-normcdf(abs(z_stats)));
+% Convert z-values to p-values (normcdf(-|z|) rather than 1-normcdf(|z|), which is exactly 0 for |z| > ~8.3)
+p_boot = 2.*normcdf(-abs(z_stats));
 
 % Separate p-values for different statistics
 model_results.boot.p_coeff = p_boot(2:end)';
