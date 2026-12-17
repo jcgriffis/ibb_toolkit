@@ -20,6 +20,9 @@ if group_on_x
     groups.A = double(X==1);
     groups.B = double(X==0);
 else
+    % Group on Y: the outcome groups must be coded -1 and 1 (see run_ttest_block). check_Y_data only recodes
+    % outcomes when cfg.cat_Y = 1 (as set by the GUI); with any other coding (e.g., 0/1) every statistic was NaN
+    Y = recode_outcome_groups(Y);
     groups = [];
 end
 
@@ -87,6 +90,25 @@ if ~group_on_x
     if nargout > 1
         pval = pval';
     end
+end
+
+end
+
+function Y = recode_outcome_groups(Y)
+
+% Recode a two-group outcome to -1 (smaller value) and 1 (larger value), as check_Y_data does for categorical outcomes
+Y = double(Y);
+vals = unique(Y(~isnan(Y)));
+if numel(vals) ~= 2
+    error(['Mass-univariate t-tests grouped on Y require an outcome with exactly two groups, but Y has %d ' ...
+        'distinct values.'], numel(vals));
+end
+if vals(1) ~= -1 || vals(2) ~= 1
+    disp(['Recoding outcome groups for t-tests: ' num2str(vals(1)) ' -> -1, ' num2str(vals(2)) ' -> 1']);
+    Y_recoded = Y;
+    Y_recoded(Y == vals(1)) = -1;
+    Y_recoded(Y == vals(2)) = 1;
+    Y = Y_recoded;
 end
 
 end
