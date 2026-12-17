@@ -46,23 +46,17 @@ if cfg.optimize_hyperparams == 1
     cv_results.hp_opt = get_hp_opts(cfg, length(y_train));
     
     % Fit model with optimization
-    alpha = []; % sometimes model returns empty results despite convergence
-    while isempty(alpha)
-        if params(2).Optimize == true
-            mdl = fitrsvm(x_train,y_train,'KernelFunction', cfg.kernel,...
-                'OptimizeHyperparameters', params,...
-                'HyperparameterOptimizationOptions', cv_results.hp_opt, 'ShrinkagePeriod', 1000);
-        else
-             mdl = fitrsvm(x_train,y_train,'KernelFunction', cfg.kernel,...
-                'OptimizeHyperparameters', params,...
-                'HyperparameterOptimizationOptions', cv_results.hp_opt, 'KernelScale', 'auto', 'ShrinkagePeriod', 1000);
-        end
-        if isnan(mdl.Bias)
-            alpha = [];
-        else
-            alpha = mdl.Alpha;
-        end
+    % Refit if the model is not usable (NaN bias / no support vectors); stops with an error after 10 attempts
+    if params(2).Optimize == true
+        fit_fun = @() fitrsvm(x_train,y_train,'KernelFunction', cfg.kernel,...
+            'OptimizeHyperparameters', params,...
+            'HyperparameterOptimizationOptions', cv_results.hp_opt, 'ShrinkagePeriod', 1000);
+    else
+         fit_fun = @() fitrsvm(x_train,y_train,'KernelFunction', cfg.kernel,...
+            'OptimizeHyperparameters', params,...
+            'HyperparameterOptimizationOptions', cv_results.hp_opt, 'KernelScale', 'auto', 'ShrinkagePeriod', 1000);
     end
+    mdl = fit_until_valid(fit_fun, @(m) ~isnan(m.Bias) && ~isempty(m.Alpha), 'SVR fit (cross-validation, hyper-parameter optimization)');
     
     % Get parameters
     opt_c = mdl.BoxConstraints(1);
@@ -80,15 +74,9 @@ else
     end
 
     % Fit model with no optimization
-    alpha = []; % sometimes model returns empty results despite convergence
-    while isempty(alpha)
-        mdl = fitrsvm(x_train,y_train, 'KernelFunction', cfg.kernel, fixed_args{:}, 'ShrinkagePeriod', 1000);
-        if isnan(mdl.Bias)
-            alpha = [];
-        else
-            alpha = mdl.Alpha;
-        end
-    end
+    % Refit if the model is not usable (NaN bias / no support vectors); stops with an error after 10 attempts
+    fit_fun = @() fitrsvm(x_train,y_train, 'KernelFunction', cfg.kernel, fixed_args{:}, 'ShrinkagePeriod', 1000);
+    mdl = fit_until_valid(fit_fun, @(m) ~isnan(m.Bias) && ~isempty(m.Alpha), 'SVR fit (cross-validation)');
     
     % Get parameters
     opt_c = mdl.BoxConstraints(1);

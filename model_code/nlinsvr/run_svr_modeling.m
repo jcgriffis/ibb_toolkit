@@ -47,23 +47,17 @@ if cfg.optimize_hyperparams == 1
     model_results.hp_opt = get_hp_opts(cfg, length(Y));
     
     % Run optimization
-    alpha = []; % sometimes model returns empty results despite convergence
-    while isempty(alpha)
-        if params(2).Optimize == true
-            mdl_final = fitrsvm(X,Y,'KernelFunction', cfg.kernel,...
-                'OptimizeHyperparameters', params,...
-                'HyperparameterOptimizationOptions', model_results.hp_opt, 'ShrinkagePeriod', 1000);
-        else
-            mdl_final = fitrsvm(X,Y,'KernelFunction', cfg.kernel,...
-                'OptimizeHyperparameters', params,...
-                'HyperparameterOptimizationOptions', model_results.hp_opt, 'KernelScale', 'auto', 'ShrinkagePeriod', 1000);       
-        end
-        if isnan(mdl_final.Bias)
-            alpha = [];
-        else
-            alpha = mdl_final.Alpha;
-        end
+    % Refit if the model is not usable (NaN bias / no support vectors); stops with an error after 10 attempts
+    if params(2).Optimize == true
+        fit_fun = @() fitrsvm(X,Y,'KernelFunction', cfg.kernel,...
+            'OptimizeHyperparameters', params,...
+            'HyperparameterOptimizationOptions', model_results.hp_opt, 'ShrinkagePeriod', 1000);
+    else
+        fit_fun = @() fitrsvm(X,Y,'KernelFunction', cfg.kernel,...
+            'OptimizeHyperparameters', params,...
+            'HyperparameterOptimizationOptions', model_results.hp_opt, 'KernelScale', 'auto', 'ShrinkagePeriod', 1000);       
     end
+    mdl_final = fit_until_valid(fit_fun, @(m) ~isnan(m.Bias) && ~isempty(m.Alpha), 'SVR fit (full sample, hyper-parameter optimization)');
 else
 
     % Fixed hyper-parameters (any of C/gamma not supplied in cfg use the MATLAB defaults; kernel scale defaults to 'auto')
@@ -75,15 +69,9 @@ else
         fixed_args = [fixed_args, {'BoxConstraint', cfg.C}];
     end
 
-    alpha = []; % sometimes model returns empty results despite convergence
-    while isempty(alpha)
-        mdl_final = fitrsvm(X,Y,'KernelFunction', cfg.kernel, fixed_args{:}, 'ShrinkagePeriod', 1000);
-        if isnan(mdl_final.Bias)
-            alpha = [];
-        else
-            alpha = mdl_final.Alpha;
-        end
-    end
+    % Refit if the model is not usable (NaN bias / no support vectors); stops with an error after 10 attempts
+    fit_fun = @() fitrsvm(X,Y,'KernelFunction', cfg.kernel, fixed_args{:}, 'ShrinkagePeriod', 1000);
+    mdl_final = fit_until_valid(fit_fun, @(m) ~isnan(m.Bias) && ~isempty(m.Alpha), 'SVR fit (full sample)');
 
 end
 

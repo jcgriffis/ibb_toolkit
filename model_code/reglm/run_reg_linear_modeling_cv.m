@@ -24,53 +24,34 @@ if cfg.optimize_hyperparams == 1
         if cfg.parallel == 1
             parfor k = 1:cfg.hp_opt.repeats
     
-                % Pre-define loss as NaNs, occasionally kFoldLoss returns NaN values and breaks the routine
-                loss = ones(length(lambda_range),1).*NaN; 
-                
-                while sum(isnan(loss)) > 0
-                    % Repartition
-                    my_part = repartition(cv_part);
-                    
-                    % Get hyper-parameter options and cross-validation partitions
-                    disp(['Hyper-parameter optimization iteration:' num2str(k) '/' num2str(repeats)]) 
-                    
-                    mdl = fitrlinear(x_train,y_train,...
+                disp(['Hyper-parameter optimization iteration:' num2str(k) '/' num2str(repeats)]) 
+
+                % Cross-validation loss for each lambda on a new partition. kfoldLoss occasionally returns NaN
+                % values, so the fit is repeated on a new partition (stops with an error after 10 attempts)
+                loss = fit_until_valid(@() kfoldLoss(fitrlinear(x_train,y_train,...
                     'ObservationsIn', 'rows',...
                     'Regularization', reg_type,...
                     'Learner', learner,...
                     'Lambda', lambda_range,...
-                    'CVPartition', my_part,...
-                    'BetaTolerance', 0);
-                                
-                    % Get optimal lambda for each iteration
-                    loss = kfoldLoss(mdl);
-                end
+                    'CVPartition', repartition(cv_part),...
+                    'BetaTolerance', 0)), @(l) ~any(isnan(l)), 'Lambda optimization (cross-validation loss)');
                 min_idx = lambda_range(loss == min(loss));
                 lambdas(k) = min_idx(1);
             end
         else
             for k = 1:cfg.hp_opt.repeats
 
-                % Pre-define loss as NaNs, occasionally kFoldLoss returns NaN values and breaks the routine
-                loss = ones(length(lambda_range),1).*NaN; 
-                
-                while sum(isnan(loss)) > 0
-                    disp(['Hyper-parameter optimization iteration:' num2str(k) '/' num2str(cfg.hp_opt.repeats)]) 
-                    
-                    % Repartition train/test
-                    cv_part = repartition(cv_part);
-    
-                    mdl = fitrlinear(x_train,y_train,...
+                disp(['Hyper-parameter optimization iteration:' num2str(k) '/' num2str(cfg.hp_opt.repeats)]) 
+
+                % Cross-validation loss for each lambda on a new partition. kfoldLoss occasionally returns NaN
+                % values, so the fit is repeated on a new partition (stops with an error after 10 attempts)
+                loss = fit_until_valid(@() kfoldLoss(fitrlinear(x_train,y_train,...
                     'ObservationsIn', 'rows',...
                     'Regularization', reg_type,...
                     'Learner', learner,...
                     'Lambda', lambda_range,...
-                    'CVPartition', cv_part,...
-                    'BetaTolerance', 0);
-                                
-                    % Get optimal lambda for each iteration
-                    loss = kfoldLoss(mdl);
-                end
+                    'CVPartition', repartition(cv_part),...
+                    'BetaTolerance', 0)), @(l) ~any(isnan(l)), 'Lambda optimization (cross-validation loss)');
                 min_idx = lambda_range(loss == min(loss));
                 lambdas(k) = min_idx(1);
                 

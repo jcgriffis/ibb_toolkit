@@ -16,19 +16,13 @@ elseif standardize == 3
 end
 
 
-alpha = [];
-while isempty(alpha)
-    % Fit final model with cross-validation optimized hyper-parameters
-    mdl = fitrsvm(X,Y,'KernelFunction', kfun,...
+% Fit final model with cross-validation optimized hyper-parameters
+% (refit if the model is not usable (NaN bias / no support vectors); stops with an error after 10 attempts)
+fit_fun = @() fitrsvm(X,Y,'KernelFunction', kfun,...
     'BoxConstraint', C,...
     'KernelScale', gamma,...
     'Epsilon', epsilon, 'ShrinkagePeriod', 1000);
-    if isnan(mdl.Bias)
-        alpha = [];
-    else
-        alpha = mdl.Alpha;
-    end
-end
+mdl = fit_until_valid(fit_fun, @(m) ~isnan(m.Bias) && ~isempty(m.Alpha), 'SVR fit (bootstrap/jack-knife resample)');
 
 % Compute betas using sensitivity mapping method (Zhang et al., 2014 - Human Brain Mapping)
 if strcmp(kfun, 'rbf')

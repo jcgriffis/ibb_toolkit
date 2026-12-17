@@ -15,14 +15,11 @@ model_results = run_model_permutations(X, Y, cfg, model_results, fit_fun, 'mse')
 end
 
 function [mse, beta] = fit_null_svr(X, perm_Y, kernel, C, gamma, epsilon, y_scale)
-% Refit until the model converges to a valid solution
-null_model = [];
-while isempty(null_model) || isnan(null_model.Bias)
-    null_model = fitrsvm(X,perm_Y,'KernelFunction', kernel,...
-        'BoxConstraint', C,...
-        'KernelScale', gamma,...
-        'Epsilon', epsilon);
-end
+% Refit until the model converges to a valid solution (stops with an error after 10 attempts)
+null_model = fit_until_valid(@() fitrsvm(X,perm_Y,'KernelFunction', kernel,...
+    'BoxConstraint', C,...
+    'KernelScale', gamma,...
+    'Epsilon', epsilon), @(m) ~isnan(m.Bias), 'SVR permutation fit');
 pred_y = predict(null_model, X);
 [perm_Y, pred_y] = unscale_y(perm_Y, pred_y, y_scale);
 mse = get_mse(perm_Y, pred_y);

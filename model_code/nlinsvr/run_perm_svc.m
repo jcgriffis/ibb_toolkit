@@ -16,14 +16,11 @@ model_results = run_model_permutations(X, Y, cfg, model_results, fit_fun, 'roc_a
 end
 
 function [roc_auc, beta] = fit_null_svc(X, perm_Y, kernel, C, gamma, S)
-% Refit until the model converges to a valid solution
-null_model = [];
-while isempty(null_model) || isnan(null_model.Bias)
-    null_model = fitcsvm(X,perm_Y,'KernelFunction', kernel,...
-        'BoxConstraint', C,...
-        'KernelScale', gamma, ...
-        'Cost', S);
-end
+% Refit until the model converges to a valid solution (stops with an error after 10 attempts)
+null_model = fit_until_valid(@() fitcsvm(X,perm_Y,'KernelFunction', kernel,...
+    'BoxConstraint', C,...
+    'KernelScale', gamma, ...
+    'Cost', S), @(m) ~isnan(m.Bias), 'SVC permutation fit');
 [~, pred_score] = predict(null_model, X);
 roc_obj = rocmetrics(perm_Y, pred_score(:,2), 1);
 roc_auc = roc_obj.AUC;
