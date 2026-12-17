@@ -304,6 +304,28 @@ if cfg.optimize_hyperparams == 1
     end
 end
 
+% Bayesian optimization with a stratification variable uses a single stratified KFold/Holdout partition for all
+% objective evaluations (see get_hp_opts)
+if cfg.optimize_hyperparams == 1 && cfg.hp_opt.bayes_opt == 1 && ~isempty(cfg.strat_var) && any(strcmp(cfg.hp_opt.cv_type, {'KFold', 'Holdout'}))
+    opt_iter = 30; % default used by get_hp_opts if not set in cfg
+    if isfield(cfg.hp_opt, 'opt_iter') && ~isempty(cfg.hp_opt.opt_iter)
+        opt_iter = cfg.hp_opt.opt_iter;
+    end
+    if isfield(cfg, 'strat_name') && ~isempty(cfg.strat_name)
+        strat_text = char(cfg.strat_name);
+    else
+        strat_text = 'the stratification variable';
+    end
+    if strcmp(cfg.hp_opt.cv_type, 'KFold')
+        part_text = [num2str(cfg.hp_opt.folds) '-fold'];
+    else
+        part_text = [num2str(cfg.hp_opt.holdout .* 100) '% holdout'];
+    end
+    hp_opt_text = [' Hyper-parameter optimization was performed to determine the ' param_names ' via ' part_text ...
+        ' cross-validation using Bayesian optimization with ' num2str(opt_iter) ' objective iterations. A single ' ...
+        part_text ' partition, stratified according to ' strat_text ', was used for all iterations.'];
+end
+
 %%% Inferential modeling methods
 if cfg.fit_explanatory_model == 1 && ~strcmp(cfg.model_spec, 'prop_sub')
     expl_text = [mdl_text, ' An inferential model was fit to the full dataset.'];

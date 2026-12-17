@@ -48,26 +48,47 @@ else
     hp_opt.ShowPlots=false;
     
     % Cross-validation Settings
+    % With a stratification variable, KFold and Holdout partitions are stratified (as for bayes_opt = 0) and passed
+    % to the optimizer as a cvpartition object. The optimizer then uses this single partition for all objective
+    % evaluations (cfg.hp_opt.repartition is not used), rather than new unstratified partitions
+    stratify = ~isempty(cfg.strat_var) && any(strcmp(cfg.hp_opt.cv_type, {'KFold', 'Holdout'}));
+    if stratify
+        if isfield(cfg, 'train_set') && ~isempty(cfg.train_set) % nested CV: training set of the outer fold
+            strat_groups = cfg.strat_groups(cfg.train_set==1);
+        else
+            strat_groups = cfg.strat_groups;
+        end
+    end
     switch cfg.hp_opt.cv_type
         case 'Holdout'
-            disp('Running Holdout optimization for model hyperparameters with repartitioning at each iteration');
+            disp('Running Holdout optimization for model hyperparameters');
             disp(['Holdout percentage: ' num2str(cfg.hp_opt.holdout .* 100)]);
             disp(['Number of optimization iterations: ' num2str(cfg.hp_opt.opt_iter)]);   
-            hp_opt.Holdout=cfg.hp_opt.holdout;
             hp_opt.MaxObjectiveEvaluations=cfg.hp_opt.opt_iter;
-            if cfg.hp_opt.repartition == true
-                disp('Repartitioning at each iteration');
+            if stratify
+                disp('Using a single stratified holdout partition for all iterations');
+                hp_opt.CVPartition = cvpartition(strat_groups, 'Holdout', cfg.hp_opt.holdout, 'Stratify', true);
+            else
+                hp_opt.Holdout=cfg.hp_opt.holdout;
+                if cfg.hp_opt.repartition == true
+                    disp('Repartitioning at each iteration');
+                end
+                hp_opt.Repartition=cfg.hp_opt.repartition;
             end
-            hp_opt.Repartition=cfg.hp_opt.repartition;            
         case 'KFold' 
             disp('Running KFold optimization for model hyperparameters');
             disp(['Number of folds: ' num2str(cfg.hp_opt.folds)]);
             disp(['Number of optimization iterations: ' num2str(cfg.hp_opt.opt_iter)]);   
-            if cfg.hp_opt.repartition == true
-                disp('Repartitioning at each iteration');
+            if stratify
+                disp('Using a single stratified KFold partition for all iterations');
+                hp_opt.CVPartition = cvpartition(strat_groups, 'KFold', cfg.hp_opt.folds, 'Stratify', true);
+            else
+                if cfg.hp_opt.repartition == true
+                    disp('Repartitioning at each iteration');
+                end
+                hp_opt.Kfold=cfg.hp_opt.folds;
+                hp_opt.Repartition=cfg.hp_opt.repartition;
             end
-            hp_opt.Kfold=cfg.hp_opt.folds;
-            hp_opt.Repartition=cfg.hp_opt.repartition;
             hp_opt.MaxObjectiveEvaluations=cfg.hp_opt.opt_iter;
         case 'LOOCV'
             disp('Running leave-one-out optimization for model hyperparameters');
