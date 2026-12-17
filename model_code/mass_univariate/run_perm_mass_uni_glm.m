@@ -12,7 +12,9 @@ function model_results = run_perm_mass_uni_glm(X, Y, cfg, model_results, family)
 %   voxels and permutations are computed from the null model with matrix products (see mass_uni_glm_score);
 %   with 'wald' (default), the full model is fitted for every voxel and permutation (parfor loop over voxels).
 %
-% Only cFWE thresholds are computed for these models (as before).
+% cFWE thresholds (cfg.perm.coeff_cfwe) and voxel-level permutation p-values of the statistics
+% (cfg.perm.coeff_p, with FWE/FDR correction if cfg.perm.coeff_fwe / cfg.perm.coeff_fdr) are computed
+% with get_permutation_results, as for the other mass-univariate models.
 % Joseph Griffis 2024
 
 n_perm = cfg.perm.n_perm;
@@ -122,10 +124,9 @@ switch family
         error(['Unsupported mass-univariate GLM family: ' family]);
 end
 
-% Get cFWE thresholds for different numbers of voxels
-if cfg.perm.coeff_cfwe == 1
-    model_results = get_permutation_coefficient_pvalues(model_results, 'cfwe', t_perm, cfg.fwe_thresh, n_perm);
-end
+% Get cFWE thresholds for different numbers of voxels and, if requested, voxel-level permutation p-values
+% (these were previously not computed for these models, even when cfg.perm.coeff_p = 1)
+model_results = get_permutation_results(model_results, t_perm, cfg);
 
 % Save permutation results if indicated
 save_perm_results(cfg, struct('t_perm', t_perm));

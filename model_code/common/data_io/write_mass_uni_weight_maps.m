@@ -88,7 +88,7 @@ if ~strcmp(model_results.cfg.model_spec, 'prop_sub')
                 nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = mask_stat_map(model_results.tstat, model_results.perm.fwep_coeff < model_results.cfg.fwe_thresh, [stat_name '_vfwe' fwe_thresh]);
                 write_nifti_output(nifti_out, [stat_name '_vfwe' fwe_thresh '.nii'], nifti_hdr, model_results.cfg);
                 nifti_out(:) = 0;
-                if ~strcmp(model_results.cfg.model_spec, 'munilr') && ~strcmp(model_results.cfg.model_spec, 'bmunz') && ~strcmp(model_results.cfg.model_spec, 'ttest') && ~strcmp(model_results.cfg.model_spec, 'munimnr')
+                if ~any(strcmp(model_results.cfg.model_spec, {'munilr', 'muniolsr', 'munimnr', 'bmunz', 'ttest'})) % these models have no separate coefficient map
                     nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = mask_stat_map(model_results.coeff, model_results.perm.fwep_coeff < model_results.cfg.fwe_thresh, ['coeff_vfwe' fwe_thresh]);
                     write_nifti_output(nifti_out, ['coeff_vfwe' fwe_thresh '.nii'], nifti_hdr, model_results.cfg);        
                 end
