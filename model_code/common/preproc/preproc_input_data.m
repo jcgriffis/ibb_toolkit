@@ -26,6 +26,13 @@ else
     [model_results.has_data, X, Y, cfg] = check_for_missing_data(X, Y, cfg);
 end
 
+% Record whether the stratification variable is the outcome, before categorical outcomes are recoded to -1/1 by
+% check_Y_data (used to describe the stratification in the methods text; see gen_methods_text)
+if isfield(cfg, 'strat_var') && ~isempty(cfg.strat_var)
+    cfg.strat_is_outcome = (isnumeric(cfg.strat_var) || islogical(cfg.strat_var)) && (isnumeric(Y) || islogical(Y)) ...
+        && numel(cfg.strat_var) == numel(Y) && isequal(double(cfg.strat_var(:)), double(Y(:)));
+end
+
 % Make sure that Y is appropriate
 Y = check_Y_data(X, Y, cfg);
 
