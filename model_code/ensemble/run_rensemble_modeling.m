@@ -9,6 +9,10 @@ if cfg.optimize_hyperparams == 1
     % Get hyper-parameter options and cross-validation partitions
     model_results.hp_opt = get_hp_opts(cfg, length(Y));
 
+    % Search ranges that depend on the data (e.g., MinLeafSize) were set without data by get_default_model_cfg:
+    % set them from the training data (ranges set by the user are kept)
+    cfg.hp_opt.to_optimize = refresh_ensemble_hp_ranges(cfg.hp_opt.to_optimize, 'fitrensemble', X, Y);
+
     % Run optimization
     % Hyper-parameters to optimize: names (cell array, or 'auto'/'all', which include the ensemble Method;
     % 'auto' is the default for methods other than Bag and the boosting methods listed in get_default_model_cfg),
