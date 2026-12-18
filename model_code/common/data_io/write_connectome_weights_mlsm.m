@@ -18,6 +18,8 @@ elseif strcmp(model_results.cfg.map_summary, 'max')
         get_summary = @(map) map ./ max(abs(map));
     end
     prefix = 'coeff_max_rescaled';
+else
+    error('cfg.map_summary must be ''max'' or ''zscore'' (got ''%s'')', char(model_results.cfg.map_summary));
 end
            
 % Check for parcellation table
