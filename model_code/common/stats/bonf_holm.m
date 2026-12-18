@@ -109,10 +109,9 @@ end
 m=length(sorted_p); %number of tests
 mult_fac=m:-1:1;
 cor_p_sorted=sorted_p.*mult_fac;
-cor_p_sorted(2:m)=max([cor_p_sorted(1:m-1); cor_p_sorted(2:m)]); %Bonferroni-Holm adjusted p-value
+cor_p_sorted=cummax(cor_p_sorted);
 corrected_p=cor_p_sorted(unsort_ids);
 corrected_p=reshape(corrected_p,s);
 h=corrected_p<alpha;
-corrected_p(corrected_p > 1)=1;
 
 
