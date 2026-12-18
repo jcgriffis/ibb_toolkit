@@ -92,6 +92,9 @@ if cfg.cat_Y == 1
 end
 
 % Run cross-validation if indicated
+% (the CV results are kept in memory, so that the results summary does not depend on cv_results.mat, which is
+% only written if cfg.cv.save_cv_results == 1)
+cv_results = [];
 if cfg.cross_validation == 1
 
     % Set holdout proportions if relevant
@@ -120,9 +123,9 @@ if cfg.cross_validation == 1
     
     % Run cross validation for appropriate model types
     if ~contains(cfg.model_spec, {'municorr', 'munilr', 'muniolsr', 'bmunz', 'ttest', 'prop_sub', 'munimnr'})
-            run_nested_cv(X, Y, cfg, 0);
+        cv_results = run_nested_cv(X, Y, cfg, 0);
         if cfg.cv.permutation == 1
-            perm_nested_cv(X, Y, cfg);
+            cv_results = perm_nested_cv(X, Y, cfg, cv_results);
         end
     else
         warning('Nested CV not supported for mass univariate analysis; skipping to full sample analysis');
@@ -178,7 +181,7 @@ if ~isfield(model_results, 'obs_y')
     model_results.obs_y = Y;
 end
 model_results.methods_text = gen_methods_text(model_results); % summary methods paragraph
-model_results.results_text = gen_results_text(model_results); % summary results paragraph
+model_results.results_text = gen_results_text(model_results, cv_results); % summary results paragraph
 
 % Save results
 cd(cfg.out_dir);

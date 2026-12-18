@@ -1,10 +1,27 @@
-function result_text = gen_results_text(model_results)
+function result_text = gen_results_text(model_results, cv_results)
 
-% This function automatically generates a "template" Methods section describing the modeling analysis that was run by the toolkit.
+% This function automatically generates a "template" Results section describing the modeling analysis that was run by the toolkit.
+% cv_results - (optional) nested cross-validation results (as returned by run_nested_cv / perm_nested_cv). If omitted
+%              or empty, they are loaded from cv_results.mat in cfg.out_dir if that file exists (it is only written
+%              if cfg.cv.save_cv_results == 1); if no CV results are available, the cross-validation sentences are left out.
 % Joseph Griffis, 2024
 
 % Get cfg as separate structure for convenience
 cfg = model_results.cfg;
+
+% Cross-validation results
+if nargin < 2
+    cv_results = [];
+end
+if cfg.cross_validation == 1 && isempty(cv_results)
+    cv_file = fullfile(cfg.out_dir, 'cv_results.mat');
+    if isfile(cv_file)
+        cv_results = load(cv_file, 'cv_results');
+        cv_results = cv_results.cv_results;
+    end
+end
+has_cv = cfg.cross_validation == 1 && ~isempty(cv_results);
+has_cv_perm = has_cv && isfield(cfg.cv, 'permutation') && cfg.cv.permutation == 1 && isfield(cv_results, 'perm_pval');
 
 result_text = [''];
 
@@ -24,8 +41,7 @@ switch cfg.model_spec
                     result_text = [result_text, ' The permutation test indicated that the model did not fit better than expected given the permutation null distribution (p=' num2str(model_results.perm.model_pval) ').'];
                 end
             end
-            if cfg.cross_validation == 1
-                load(fullfile(model_results.cfg.out_dir, 'cv_results.mat'));
+            if has_cv
                 if  cv_results.all.corr_pval <= 0.05
                     result_text = [result_text, ' The cross-validation test indicated that predicted out-of-fold outcomes were significantly correlated with the observed outcomes across the full dataset (r=' num2str(cv_results.all.corr) ', p=' num2str(cv_results.all.corr_pval) '), supporting the interpretation of the inferential model.'];
                 else
@@ -33,12 +49,11 @@ switch cfg.model_spec
                 end
             end
         end
-        if cfg.cross_validation == 1
-            load(fullfile(model_results.cfg.out_dir, 'cv_results.mat'));            
+        if has_cv
             result_text = [result_text, ' Across all folds and repeats, the average cross-validation R-squared was ' num2str(mean(cv_results.r2_ss(:))) ' (SD=' num2str(std(cv_results.r2_ss(:))) ').'];
-            if cfg.cv.permutation == 1 && cv_results.perm_pval <= 0.05
+            if has_cv_perm && cv_results.perm_pval <= 0.05
                 result_text = [result_text, ' Permutation testing on the full cross-validation procedure indicated that the average cross-validation loss (MSE) was lower than expected given the permutation null distribution (p=' num2str(cv_results.perm_pval) ').'];
-            elseif cfg.cv.permutation == 1 && cv_results.perm_pval > 0.05
+            elseif has_cv_perm && cv_results.perm_pval > 0.05
                 result_text = [result_text, ' Permutation testing on the full cross-validation procedure indicated that the average cross-validation loss (MSE) was not lower than expected given the permutation null distribution (p=' num2str(cv_results.perm_pval) ').'];
             end
         end
@@ -64,8 +79,7 @@ switch cfg.model_spec
                     result_text = [result_text, ' The permutation test indicated that the inferential model did not fit the full dataset better than expected given the permutation null distribution (p=' num2str(model_results.perm.model_pval) ').'];
                 end
             end
-            if cfg.cross_validation == 1
-                load(fullfile(model_results.cfg.out_dir, 'cv_results.mat'));
+            if has_cv
                 if  cv_results.all.fisher_pval <= 0.05
                     result_text = [result_text, ' The cross-validation test indicated that predicted out-of-fold outcomes were significantly associated with the observed outcomes (OR=' num2str(cv_results.all.fisher_stat.OddsRatio) ', p=' num2str(cv_results.all.fisher_pval) '), supporting the interpretation of the inferential model.'];
                 else
@@ -73,12 +87,11 @@ switch cfg.model_spec
                 end
             end
         end
-        if cfg.cross_validation == 1
-            load(fullfile(model_results.cfg.out_dir, 'cv_results.mat'));            
+        if has_cv
             result_text = [result_text, ' Cross-validation was used to estimate out-of-sample prediction performance. Across all folds and repeats, the average cross-validation area under the ROC curve was ' num2str(mean(cv_results.roc_auc(:))) ' (SD=' num2str(std(cv_results.roc_auc(:))) ').'];
-            if cfg.cv.permutation == 1 && cv_results.perm_pval <= 0.05
+            if has_cv_perm && cv_results.perm_pval <= 0.05
                 result_text = [result_text, ' Permutation testing on the full cross-validation procedure indicated that the average cross-validation area under the ROC curve was greater than expected given the permutation null distribution (p=' num2str(cv_results.perm_pval) ').'];
-            elseif cfg.cv.permutation == 1 && cv_results.perm_pval > 0.05
+            elseif has_cv_perm && cv_results.perm_pval > 0.05
                 result_text = [result_text, ' Permutation testing on the full cross-validation procedure indicated that the average cross-validation area under the ROC curve was not greater than expected given the permutation null distribution (p=' num2str(cv_results.perm_pval) ').'];
             end
         end 
