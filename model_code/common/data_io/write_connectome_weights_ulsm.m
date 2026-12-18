@@ -40,12 +40,12 @@ if ~strcmp(model_results.cfg.model_spec, 'prop_sub')
     
     % FWE results for theoretical p-values
     if isfield(model_results, 'coeff_vfwe_pvals')
-        stat = mask_stat_map(model_results.tstat, model_results.coeff_vfwe_pvals < model_results.cfg.fwe_thresh, [stat_name '_vfwe' fwe_thresh '']);
+        stat = mask_stat_map(model_results.tstat, model_results.coeff_vfwe_pvals <= model_results.cfg.fwe_thresh, [stat_name '_vfwe' fwe_thresh '']);
         out_name = [stat_name '_vfwe' fwe_thresh ''];
         write_edge_file(model_results.cfg.parcel_table, model_results.cfg.tu_mask, model_results.X_ind, stat, model_results.cfg.direction, out_name);
        
         if ~strcmp(model_results.cfg.model_spec, 'munilr') && ~strcmp(model_results.cfg.model_spec, 'muniolsr') && ~strcmp(model_results.cfg.model_spec, 'bmunz') && ~strcmp(model_results.cfg.model_spec, 'ttest') && ~strcmp(model_results.cfg.model_spec, 'munimnr')  
-            stat = mask_stat_map(model_results.coeff, model_results.coeff_vfwe_pvals < model_results.cfg.fwe_thresh, ['coeff_vfwe' fwe_thresh '']);
+            stat = mask_stat_map(model_results.coeff, model_results.coeff_vfwe_pvals <= model_results.cfg.fwe_thresh, ['coeff_vfwe' fwe_thresh '']);
             out_name = ['coeff_vfwe' fwe_thresh ''];
             write_edge_file(model_results.cfg.parcel_table, model_results.cfg.tu_mask, model_results.X_ind, stat, model_results.cfg.direction, out_name);
         end
@@ -53,12 +53,12 @@ if ~strcmp(model_results.cfg.model_spec, 'prop_sub')
     
     % FDR results for theoretical p-values
     if isfield(model_results, 'coeff_vfdr_pvals')
-        stat = mask_stat_map(model_results.tstat, model_results.coeff_vfdr_pvals < model_results.cfg.fdr_thresh, [stat_name '_vfdr' fdr_thresh '']);
+        stat = mask_stat_map(model_results.tstat, model_results.coeff_vfdr_pvals <= model_results.cfg.fdr_thresh, [stat_name '_vfdr' fdr_thresh '']);
         out_name = [stat_name '_vfdr' fdr_thresh ''];
         write_edge_file(model_results.cfg.parcel_table, model_results.cfg.tu_mask, model_results.X_ind, stat, model_results.cfg.direction, out_name);
         
         if ~strcmp(model_results.cfg.model_spec, 'munilr') && ~strcmp(model_results.cfg.model_spec, 'muniolsr') && ~strcmp(model_results.cfg.model_spec, 'bmunz') && ~strcmp(model_results.cfg.model_spec, 'ttest') && ~strcmp(model_results.cfg.model_spec, 'munimnr')      
-            stat = mask_stat_map(model_results.coeff, model_results.coeff_vfdr_pvals < model_results.cfg.fdr_thresh, ['coeff_vfdr' fdr_thresh '']);
+            stat = mask_stat_map(model_results.coeff, model_results.coeff_vfdr_pvals <= model_results.cfg.fdr_thresh, ['coeff_vfdr' fdr_thresh '']);
             out_name = ['coeff_vfdr' fdr_thresh ''];
             write_edge_file(model_results.cfg.parcel_table, model_results.cfg.tu_mask, model_results.X_ind, stat, model_results.cfg.direction, out_name);    
         end
@@ -73,12 +73,12 @@ if ~strcmp(model_results.cfg.model_spec, 'prop_sub')
         cd(fullfile(model_results.cfg.out_dir, 'Permutation_Result_Images'));
         % Uncorrected voxel p-values
         if model_results.cfg.perm.write_uncorrected_images == 1 && isfield(model_results.perm, 'p_coeff')
-            stat = mask_stat_map(model_results.tstat, model_results.perm.p_coeff < model_results.cfg.unc_thresh, [stat_name '_uncp' unc_thresh '']);
+            stat = mask_stat_map(model_results.tstat, model_results.perm.p_coeff <= model_results.cfg.unc_thresh, [stat_name '_uncp' unc_thresh '']);
             out_name = [stat_name '_uncp' unc_thresh ''];
             write_edge_file(model_results.cfg.parcel_table, model_results.cfg.tu_mask, model_results.X_ind, stat, model_results.cfg.direction, out_name);
  
             if ~strcmp(model_results.cfg.model_spec, 'munilr') && ~strcmp(model_results.cfg.model_spec, 'muniolsr') && ~strcmp(model_results.cfg.model_spec, 'bmunz') && ~strcmp(model_results.cfg.model_spec, 'ttest') && ~strcmp(model_results.cfg.model_spec, 'munimnr')  
-                stat = mask_stat_map(model_results.coeff, model_results.perm.p_coeff < model_results.cfg.unc_thresh, ['coeff_uncp' unc_thresh '']);
+                stat = mask_stat_map(model_results.coeff, model_results.perm.p_coeff <= model_results.cfg.unc_thresh, ['coeff_uncp' unc_thresh '']);
                 out_name = ['coeff_uncp' unc_thresh ''];       
                 write_edge_file(model_results.cfg.parcel_table, model_results.cfg.tu_mask, model_results.X_ind, stat, model_results.cfg.direction, out_name);        
             end
@@ -86,12 +86,12 @@ if ~strcmp(model_results.cfg.model_spec, 'prop_sub')
     
         % FWE voxel p-values
         if isfield(model_results.perm, 'fwep_coeff')
-            stat = mask_stat_map(model_results.tstat, model_results.perm.fwep_coeff < model_results.cfg.fwe_thresh, [stat_name '_vfwe' fwe_thresh '']);
+            stat = mask_stat_map(model_results.tstat, model_results.perm.fwep_coeff <= model_results.cfg.fwe_thresh, [stat_name '_vfwe' fwe_thresh '']);
             out_name = [stat_name '_vfwe' fwe_thresh ''];
             write_edge_file(model_results.cfg.parcel_table, model_results.cfg.tu_mask, model_results.X_ind, stat, model_results.cfg.direction, out_name);
  
             if ~strcmp(model_results.cfg.model_spec, 'munilr') && ~strcmp(model_results.cfg.model_spec, 'muniolsr') && ~strcmp(model_results.cfg.model_spec, 'bmunz') && ~strcmp(model_results.cfg.model_spec, 'ttest') && ~strcmp(model_results.cfg.model_spec, 'munimnr')           
-                stat = mask_stat_map(model_results.coeff, model_results.perm.fwep_coeff < model_results.cfg.fwe_thresh, ['coeff_vfwe' fwe_thresh '']);
+                stat = mask_stat_map(model_results.coeff, model_results.perm.fwep_coeff <= model_results.cfg.fwe_thresh, ['coeff_vfwe' fwe_thresh '']);
                 out_name = ['coeff_vfwe' fwe_thresh ''];
                 write_edge_file(model_results.cfg.parcel_table, model_results.cfg.tu_mask, model_results.X_ind, stat, model_results.cfg.direction, out_name);      
             end
@@ -99,11 +99,11 @@ if ~strcmp(model_results.cfg.model_spec, 'prop_sub')
         
         % FWE voxel p-values
         if isfield(model_results.perm, 'fdrp_coeff')
-            stat = mask_stat_map(model_results.tstat, model_results.perm.fdrp_coeff < model_results.cfg.fdr_thresh, [stat_name '_vfdr' fdr_thresh '']);
+            stat = mask_stat_map(model_results.tstat, model_results.perm.fdrp_coeff <= model_results.cfg.fdr_thresh, [stat_name '_vfdr' fdr_thresh '']);
             out_name = [stat_name '_vfdr' fdr_thresh ''];
             write_edge_file(model_results.cfg.parcel_table, model_results.cfg.tu_mask, model_results.X_ind, stat, model_results.cfg.direction, out_name);
             if ~strcmp(model_results.cfg.model_spec, 'munilr') && ~strcmp(model_results.cfg.model_spec, 'muniolsr') && ~strcmp(model_results.cfg.model_spec, 'bmunz') && ~strcmp(model_results.cfg.model_spec, 'ttest') && ~strcmp(model_results.cfg.model_spec, 'munimnr')      
-                stat = mask_stat_map(model_results.coeff, model_results.perm.fdrp_coeff < model_results.cfg.fdr_thresh, ['coeff_vfdr' fdr_thresh '']);
+                stat = mask_stat_map(model_results.coeff, model_results.perm.fdrp_coeff <= model_results.cfg.fdr_thresh, ['coeff_vfdr' fdr_thresh '']);
                 out_name = ['coeff_vfdr' fdr_thresh ''];
                 write_edge_file(model_results.cfg.parcel_table, model_results.cfg.tu_mask, model_results.X_ind, stat, model_results.cfg.direction, out_name);    
             end
