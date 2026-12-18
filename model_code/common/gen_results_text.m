@@ -75,7 +75,11 @@ switch cfg.model_spec
         end
         if cfg.cross_validation == 1
             load(fullfile(model_results.cfg.out_dir, 'cv_results.mat'));            
-            result_text = [result_text, ' Cross-validation was used to estimate out-of-sample prediction performance. Across all folds and repeats, the average cross-validation area under the ROC curve was ' num2str(mean(cv_results.roc_auc(:))) ' (SD=' num2str(std(cv_results.roc_auc(:))) ').'];
+            cv_auc = cv_results.roc_auc(:); % per-fold AUCs
+            if all(isnan(cv_auc)) % undefined for single-subject test sets (leave-one-out): use the AUC pooled within each repeat
+                cv_auc = cv_results.avg.roc_auc(:);
+            end
+            result_text = [result_text, ' Cross-validation was used to estimate out-of-sample prediction performance. Across all folds and repeats, the average cross-validation area under the ROC curve was ' num2str(mean(cv_auc, 'omitnan')) ' (SD=' num2str(std(cv_auc, 'omitnan')) ').'];
             if cfg.cv.permutation == 1 && cv_results.perm_pval <= 0.05
                 result_text = [result_text, ' Permutation testing on the full cross-validation procedure indicated that the average cross-validation area under the ROC curve was greater than expected given the permutation null distribution (p=' num2str(cv_results.perm_pval) ').'];
             elseif cfg.cv.permutation == 1 && cv_results.perm_pval > 0.05

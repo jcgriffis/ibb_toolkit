@@ -71,8 +71,8 @@ pred_y(pred_score(:,2) < opt_thresh) = -1;
 % Store predictions and observations
 cv_results.pred_y(cfg.test_set==1,i,j) = pred_y; % Predicted outcome for test set
 cv_results.obs_y(cfg.test_set==1,i,j) = y_test; % Observed outcome for test set
-roc_obj = rocmetrics(y_test, pred_score(:,2), 1);    
-cv_results.roc_auc(i,j) = roc_obj.AUC;   
+cv_results.roc_auc(i,j) = get_test_auc(y_test, pred_score(:,2)); % NaN if the test set has only one class (e.g., leave-one-out)
+cv_results.pred_score(cfg.test_set==1,i,j) = pred_score(:,2); % also kept for permutations (pooled AUC when per-fold AUCs are undefined)
 
 if perm_flag == 0
 
@@ -91,7 +91,6 @@ if perm_flag == 0
     cv_results.n_learn(i,j) = mdl.ModelParameters.NLearn;
 
     % Get scores and performance measures
-    cv_results.pred_score(cfg.test_set==1,i,j) = pred_score(:,2);
     cv_results.classrate(i,j,3) = numel(find(pred_y==y_test))./numel(find(y_test));
     cv_results.classrate(i,j,2) = numel(intersect(find(pred_y==1), find(y_test==1)))./numel(find(y_test==1));
     cv_results.classrate(i,j,1) = numel(intersect(find(pred_y==-1), find(y_test==-1)))./numel(find(y_test==-1));
