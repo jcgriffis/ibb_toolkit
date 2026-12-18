@@ -216,7 +216,7 @@ if ~isfield(cfg, 'confounds')
     cfg.confounds = []; % confound variables (will be regressed out of outcome)
 end
 if cfg.cat_Y == 1 && isfield(cfg, 'cost') 
-    cfg.proportional_costs = 1; % By default,set misclassification costs for + class proportional to class imbalance for multivariate classification models
+    cfg.proportional_costs = 1; % By default, set misclassification costs for + class proportional to class imbalance for multivariate classification models (only if cfg.cost is left at the default [0, 1; 1, 0]; see fit_and_evaluate_model)
 end
 
 %%%% Modeling options
