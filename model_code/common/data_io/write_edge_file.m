@@ -1,6 +1,10 @@
 function write_edge_file(t, tu_mask, X_ind, stat, direction, out_name)
 
-% Format matrix and write .edge file
+% Format matrix and write .edge file (and a .node file if a parcellation table is given)
+% out_name: output name without extension; a .nii, .nii.gz or .edge extension is removed, so that the files
+% are always named <out_name>.edge and <out_name>.node
+out_name = regexprep(char(out_name), '(\.nii(\.gz)?|\.edge)$', '', 'ignorecase');
+
 sdc_inds = find(tu_mask); % Get upper triangle indices of connectivity matrix
 tu = zeros(size(tu_mask)); % empty container matrix
 tu(sdc_inds(X_ind)) = stat; % fill container matrix with 
