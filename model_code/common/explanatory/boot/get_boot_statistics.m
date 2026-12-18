@@ -26,8 +26,7 @@ end
 % Save bootstrap statistics if indicated
 if cfg.boot.save_boot_results == 1
     if cfg.parallel == 1
-        bootstat = gather(bootstat);
-        bootstat = bootstat(:,1);
+        bootstat = gather(bootstat); % all statistics (model fit and coefficients), as for serial runs
     end
     if isfile('boot_results.mat')
        save('boot_results.mat', 'bootstat', '-append');
