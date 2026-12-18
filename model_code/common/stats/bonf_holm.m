@@ -113,5 +113,6 @@ cor_p_sorted=cummax(cor_p_sorted);
 corrected_p=cor_p_sorted(unsort_ids);
 corrected_p=reshape(corrected_p,s);
 h=corrected_p<alpha;
+corrected_p(corrected_p > 1)=1;
 
 
