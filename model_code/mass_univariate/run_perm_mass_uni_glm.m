@@ -17,6 +17,11 @@ function model_results = run_perm_mass_uni_glm(X, Y, cfg, model_results, family)
 % with get_permutation_results, as for the other mass-univariate models.
 % Joseph Griffis 2024
 
+% set_mass_uni_glm_warnings turns some convergence warnings off; with serial processing the parfor loops run on
+% the client, so restore the user's warning settings when this function returns
+warn_state = warning;
+restore_warnings = onCleanup(@() warning(warn_state)); %#ok<NASGU>
+
 n_perm = cfg.perm.n_perm;
 [n_obs, n_vox] = size(X);
 confounds = cfg.confounds;

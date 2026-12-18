@@ -16,6 +16,11 @@ function model_results = run_mass_univariate_glm(X, Y, cfg, model_results, famil
 %
 % Joseph Griffis 2024
 
+% set_mass_uni_glm_warnings turns some convergence warnings off; with serial processing the parfor loops run on
+% the client, so restore the user's warning settings when this function returns
+warn_state = warning;
+restore_warnings = onCleanup(@() warning(warn_state)); %#ok<NASGU>
+
 confounds = cfg.confounds;
 test_int = isfield(cfg, 'test_interaction');
 if test_int
