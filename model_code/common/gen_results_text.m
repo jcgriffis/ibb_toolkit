@@ -13,11 +13,11 @@ switch cfg.model_spec
         if cfg.fit_explanatory_model == 1
             if cfg.bootstrap == 0
                 result_text = ['The inferential model fit to the full dataset explained ' num2str(100*model_results.r2) '% of the variance in the outcome.'];    
-            elseif cfg.bootstrap == 1 && cfg.boot.get_cis == 1
+            elseif cfg.bootstrap == 1 && cfg.boot.get_cis == 1 && isfield(model_results, 'boot')
                 result_text = ['The inferential model fit to the full dataset explained ' num2str(100*model_results.r2) '% of the variance in the outcome ',...
                     '(' num2str(100*(1-cfg.boot.ci_alpha_thresh_model)) '% CI: [' num2str(model_results.boot.r2_ci(1)) ', ' num2str(model_results.boot.r2_ci(2)) ']).'];   
             end
-            if cfg.permutation == 1
+            if cfg.permutation == 1 && isfield(model_results, 'perm') && isfield(model_results.perm, 'model_pval')
                 if model_results.perm.model_pval <= 0.05
                     result_text = [result_text, ' The permutation test indicated that the model fit better than expected given the permutation null distribution (p=' num2str(model_results.perm.model_pval) ').'];
                 else
@@ -48,7 +48,7 @@ switch cfg.model_spec
                 result_text = ['The inferential model fit to the full dataset achieved ' num2str(100*model_results.classrate(1)) '% classification accuracy for the group labeled -1, ',...
                     num2str(100*model_results.classrate(2)) '% accuracy for the group labeled 1, and ' num2str(100*model_results.classrate(3)) '% accuracy for the combined groups.',...
                     'The area under the ROC curve for the inferential model fit to the full dataset was ' num2str(model_results.roc_auc) '.'];    
-            elseif cfg.bootstrap == 1 && cfg.boot.get_cis == 1
+            elseif cfg.bootstrap == 1 && cfg.boot.get_cis == 1 && isfield(model_results, 'boot')
                 result_text = ['The inferential model fit to the full dataset achieved ' num2str(100*model_results.classrate(1)) '% classification accuracy for the group labeled -1 ',...
                     '(' num2str(100*(1-cfg.boot.ci_alpha_thresh_model)) '% CI: [' num2str(model_results.boot.classrate_ci(1,1)) ', ' num2str(model_results.boot.classrate_ci(2,1)) ']), ',...
                     num2str(100*model_results.classrate(2)) '% accuracy for the group labeled 1 ',...
@@ -57,7 +57,7 @@ switch cfg.model_spec
                     '(' num2str(100*(1-cfg.boot.ci_alpha_thresh_model)) '% CI: [' num2str(model_results.boot.classrate_ci(1,3)) ', ' num2str(model_results.boot.classrate_ci(2,3)) ']). ',...
                     'The area under the ROC curve for the inferential model fit to the full dataset was ' num2str(model_results.roc_auc) ' (' num2str(100*(1-cfg.boot.ci_alpha_thresh_model)) '% CI: [' num2str(model_results.boot.roc_auc_ci(1)) ', ' num2str(model_results.boot.roc_auc_ci(2)) ']).'];                 
             end                 
-            if cfg.permutation == 1
+            if cfg.permutation == 1 && isfield(model_results, 'perm') && isfield(model_results.perm, 'model_pval')
                 if model_results.perm.model_pval <= 0.05
                     result_text = [result_text, ' The permutation test indicated that the inferential model fit the full dataset better than expected given the permutation null distribution (p=' num2str(model_results.perm.model_pval) ').'];
                 else
