@@ -50,7 +50,7 @@ end
 % FDR results for theoretical p-values
 if isfield(model_results, 'coeff_vfdr_pvals')
     stat = mask_stat_map(get_summary(model_results.coeff), model_results.coeff_vfdr_pvals <= model_results.cfg.fdr_thresh, [prefix '_coeff_vfdr' fdr_thresh]);
-    out_name = [prefix '_coeff_vfdr' fdr_thresh '.nii'];
+    out_name = [prefix '_coeff_vfdr' fdr_thresh];
     write_edge_file(model_results.cfg.parcel_table, model_results.cfg.tu_mask, model_results.X_ind, stat, model_results.cfg.direction, out_name);    
 end
 
@@ -116,21 +116,21 @@ if isfield(model_results.cfg, 'perm') && model_results.cfg.perm.write_perm_image
     % Uncorrected voxel p-values
     if model_results.cfg.perm.write_uncorrected_images == 1 && isfield(model_results.perm, 'p_coeff')
         stat = mask_stat_map(get_summary(model_results.coeff), model_results.perm.p_coeff <= model_results.cfg.unc_thresh, [prefix '_coeff_uncp' unc_thresh]);
-        out_name = [prefix '_coeff_uncp' unc_thresh '.nii'];
+        out_name = [prefix '_coeff_uncp' unc_thresh];
         write_edge_file(model_results.cfg.parcel_table, model_results.cfg.tu_mask, model_results.X_ind, stat, model_results.cfg.direction, out_name);    
     end
 
     % FWE voxel p-values
     if isfield(model_results.perm, 'fwep_coeff')
         stat = mask_stat_map(get_summary(model_results.coeff), model_results.perm.fwep_coeff <= model_results.cfg.fwe_thresh, [prefix '_coeff_vfwe' fwe_thresh]);
-        out_name = [prefix '_coeff_vfwe' fwe_thresh '.nii'];     
+        out_name = [prefix '_coeff_vfwe' fwe_thresh];
         write_edge_file(model_results.cfg.parcel_table, model_results.cfg.tu_mask, model_results.X_ind, stat, model_results.cfg.direction, out_name);        
     end
     
     % FWE voxel p-values
     if isfield(model_results.perm, 'fdrp_coeff')
         stat = mask_stat_map(get_summary(model_results.coeff), model_results.perm.fdrp_coeff <= model_results.cfg.fdr_thresh, [prefix '_coeff_vfdr' fdr_thresh]);
-        out_name = [prefix '_coeff_vfdr' fdr_thresh '.nii'];
+        out_name = [prefix '_coeff_vfdr' fdr_thresh];
         write_edge_file(model_results.cfg.parcel_table, model_results.cfg.tu_mask, model_results.X_ind, stat, model_results.cfg.direction, out_name);     
     end
 
