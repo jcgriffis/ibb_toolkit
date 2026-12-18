@@ -7,12 +7,26 @@ function method_text = gen_methods_text(model_results)
 % Get cfg as separate structure for convenience
 cfg = model_results.cfg;
 
+% Name of the stratification variable: cfg.strat_name if given, otherwise 'the outcome' if the outcome was used to
+% stratify the partitions (cfg.strat_is_outcome, set by preproc_input_data before outcomes are recoded), or a
+% placeholder. (cfg.strat_var is not compared with obs_y directly: obs_y can be recoded (-1/1) or confound-
+% residualized, and cfg.strat_var can be categorical, which cannot be compared with a numeric outcome.)
 if ~isempty(cfg.strat_var)
-    if all(~isfield(cfg, 'strat_name') & cfg.strat_var ~= model_results.obs_y)
-        cfg.strat_name = '[INSERT VARIABLE NAME]';
-    elseif cfg.strat_var == model_results.obs_y
-        cfg.strat_name = 'the outcome';
+    if ~isfield(cfg, 'strat_name') || isempty(cfg.strat_name)
+        if isfield(cfg, 'strat_is_outcome')
+            is_outcome = cfg.strat_is_outcome;
+        else % results from earlier versions
+            is_outcome = (isnumeric(cfg.strat_var) || islogical(cfg.strat_var)) && ...
+                numel(cfg.strat_var) == numel(model_results.obs_y) && ...
+                isequal(double(cfg.strat_var(:)), double(model_results.obs_y(:)));
+        end
+        if is_outcome
+            cfg.strat_name = 'the outcome';
+        else
+            cfg.strat_name = '[INSERT VARIABLE NAME]';
+        end
     end
+    cfg.strat_name = char(cfg.strat_name);
 end
 
 if ~isfield(cfg.hp_opt, 'bayes_opt')
