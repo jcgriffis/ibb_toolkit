@@ -35,6 +35,11 @@
 - The results text now counts cFWE survivors in the tested direction for one-sided Brunner-Munzel tests, as the thresholded maps do (it previously counted voxels in both directions).
 - Output file names use the threshold digits without exponent notation (e.g., a threshold of 1e-5 gives `_vfwe00001`; this previously caused an error).
 - Removed `get_bootstrapped_cis_munilr` and `get_bootstrapped_cis_municorr`, which were not used and called a function that does not exist.
+- Removed 14 functions that nothing in the toolkit calls (not the GUI, tutorials, tests, other functions or the model stacking code):
+  - `run_bootstrap_svr`, `run_bootstrap_svc`, `run_bootstrap_reg_linear` and `run_bootstrap_class_linear`, replaced by `run_bootstrap_models` and `get_resampling_fun`. They also called `run_boot_svr`, `run_boot_svc`, `run_boot_regmdl` and `run_boot_classmdl` with fewer arguments than these now take, so they no longer worked.
+  - `get_svr_hp_opts`, replaced by `get_hp_opts`.
+  - `write_mass_unicorr_weight_maps`, an older copy of `write_mass_uni_weight_maps`, and `brunner_munzel`, replaced by `approxbrunnermunzel` and `mass_uni_brunner_munzel`.
+  - `get_and_format_table_data`, `get_behavior_data`, `extract_upper_triangles`, `get_lmwv`, `write_model_weight_maps_anat_prior`, `summarize_cv_results` and `get_ci_thresholded_vips`.
 
 ## improvements_121126
 
