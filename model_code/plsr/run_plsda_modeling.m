@@ -38,9 +38,9 @@ end
 [model_results.XS, model_results.coeff, model_results.pred_y, model_results.classrate, model_results.vip_score, model_results.roc_auc, model_results.pred_score, model_results.opt_score_thresh] = fitplsda(X, Y, model_results.opt_k, cfg.cost);
 
 % Display main model results
-disp(['Classification rate for group -1: ' num2str(round(100.*model_results.classrate(1)),2) '%'])                
-disp(['Classification rate for group 1: ' num2str(round(100.*model_results.classrate(2)),2) '% '])                
-disp(['The full model has an overall classification rate of ' num2str(round(100.*model_results.classrate(3)),2) '%'])                
+disp(['Classification rate for group -1: ' num2str(round(100.*model_results.classrate(1), 2)) '%'])                
+disp(['Classification rate for group 1: ' num2str(round(100.*model_results.classrate(2), 2)) '% '])                
+disp(['The full model has an overall classification rate of ' num2str(round(100.*model_results.classrate(3), 2)) '%'])                
 disp(['The area under the ROC curve is: ' num2str(model_results.roc_auc)]);
 
 % Add/modify relevant fields in model_results structure
