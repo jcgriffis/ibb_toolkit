@@ -39,6 +39,11 @@ if isfield(cfg, 'dtlvc') && cfg.dtlvc == 1
     end
 end
 
+% Bootstrap and jack-knife analyses are only implemented for the multivariate models listed in get_resampling_fun,
+% and permutation tests are not implemented for ensembles or OLS regression. Checked here, before any work, rather
+% than failing after cross-validation and model fitting (or silently skipping the permutation tests)
+check_resampling_support(cfg);
+
 % Create output directory if needed
 if ~isfolder(cfg.out_dir)
     mkdir(cfg.out_dir);
@@ -196,4 +201,29 @@ if cfg.save_model_results == 1
     end
 end
 
+end
+
+function check_resampling_support(cfg)
+% Stop with an error if bootstrap, jack-knife or permutation testing is requested for a model that does not support it
+if ~isfield(cfg, 'fit_explanatory_model') || cfg.fit_explanatory_model ~= 1
+    return
+end
+model = char(cfg.model_spec);
+resampling_models = {'plsr', 'pls_da', 'ridge', 'lasso', 'rlinsvr', 'logistic_ridge', 'logistic_lasso', 'rlinsvc', ...
+    'linsvr', 'kernsvr', 'linsvc', 'kernsvc'}; % see get_resampling_fun
+no_perm_models = {'rensemble', 'censemble', 'olsr'}; % no permutation test in fit_explanatory_model
+unsupported = {};
+if isfield(cfg, 'bootstrap') && cfg.bootstrap == 1 && ~any(strcmp(model, resampling_models))
+    unsupported{end+1} = 'bootstrap (cfg.bootstrap = 0; untick "Run Bootstraps" in the GUI)';
+end
+if isfield(cfg, 'jackknife') && cfg.jackknife == 1 && ~any(strcmp(model, resampling_models))
+    unsupported{end+1} = 'jack-knife (cfg.jackknife = 0)';
+end
+if isfield(cfg, 'permutation') && cfg.permutation == 1 && any(strcmp(model, no_perm_models))
+    unsupported{end+1} = 'permutation testing (cfg.permutation = 0; untick "Run Permutations" in the GUI)';
+end
+if ~isempty(unsupported)
+    error('ibb_toolkit:unsupportedResampling', ['The following analyses are not available for model_spec = ''%s'': %s. ' ...
+        'Turn them off and run the analysis again.'], model, strjoin(unsupported, ', '));
+end
 end
