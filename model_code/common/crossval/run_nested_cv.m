@@ -117,6 +117,18 @@ elseif cfg.cat_Y == 1 && perm_flag == 1
     cv_results.avg.roc_auc(:,1) = get_summary(cv_results.roc_auc, 2);
 end
 
+% The AUC is undefined for test sets that contain a single class, e.g., every test set of leave-one-out CV.
+% For repeats in which no test set gave an AUC, use the AUC of the out-of-fold scores pooled across the folds of
+% that repeat (each subject is tested once per repeat), so that the per-repeat AUC (and the CV permutation test,
+% which compares these between the observed and permuted data) is defined
+if cfg.cat_Y == 1
+    for r = find(all(isnan(cv_results.roc_auc), 2))'
+        scores = get_summary(cv_results.pred_score(:, r, :), 3);
+        has_score = ~isnan(scores);
+        cv_results.avg.roc_auc(r,1) = get_test_auc(Y(has_score), scores(has_score));
+    end
+end
+
 % Save CV results
 if cfg.cv.save_cv_results == 1 && perm_flag == 0
     cd(cfg.out_dir);

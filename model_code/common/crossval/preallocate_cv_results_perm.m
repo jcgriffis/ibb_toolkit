@@ -37,6 +37,7 @@ else
 
     % Results for full sample (collapsed across folds)    
     cv_results.roc_auc = NaN(cfg.cv.repeats, cfg.cv.folds);
+    cv_results.pred_score = NaN(row_x, cfg.cv.repeats, cfg.cv.folds); % out-of-fold scores (pooled AUC if per-fold AUCs are undefined)
     cv_results.avg.roc_auc = zeros(cfg.cv.repeats, 1);
 
 end

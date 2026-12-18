@@ -47,12 +47,11 @@ cv_results.pred_y(cfg.test_set==1,i,j) = y_label; % Predicted outcome for test s
 cv_results.obs_y(cfg.test_set==1,i,j) = y_test; % Observed outcome for test set
 
 % Compute ROC curve on test set
-roc_obj = rocmetrics(y_test, pred_y, 1);    
-cv_results.roc_auc(i,j) = roc_obj.AUC;   
+cv_results.roc_auc(i,j) = get_test_auc(y_test, pred_y); % NaN if the test set has only one class (e.g., leave-one-out)
+cv_results.pred_score(cfg.test_set==1,i,j) = pred_y; % also kept for permutations (pooled AUC when per-fold AUCs are undefined)
 
 % Save relevant results in cv_results structure
 if perm_flag == 0 
-    cv_results.pred_score(cfg.test_set==1,i,j) = pred_y;    
     cv_results.opt_thresh(i,j) = opt_thresh;
     cv_results.classrate(i,j,2) = numel(intersect(find(y_label==1), find(y_test==1)))./numel(find(y_test==1));
     cv_results.classrate(i,j,1) = numel(intersect(find(y_label==-1), find(y_test==-1)))./numel(find(y_test==-1));    
