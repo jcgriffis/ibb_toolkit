@@ -1,7 +1,6 @@
 function write_mlsm_weight_maps(nifti_out, nifti_hdr, model_results)
 
 % Get thresholds
-disp(model_results.cfg.fwe_thresh);
 fwe_thresh = get_thresh_str(model_results.cfg.fwe_thresh);
 fdr_thresh = get_thresh_str(model_results.cfg.fdr_thresh);    
 unc_thresh = get_thresh_str(model_results.cfg.unc_thresh);
@@ -24,6 +23,8 @@ elseif strcmp(model_results.cfg.map_summary, 'max')
         get_summary = @(map) map ./ max(abs(map));
     end
     prefix = 'coeff_max_rescaled';
+else
+    error('cfg.map_summary must be ''max'' or ''zscore'' (got ''%s'')', char(model_results.cfg.map_summary));
 end
            
 

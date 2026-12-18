@@ -164,7 +164,7 @@ end
 
 disp('Finished running modeling analysis');
 time_to_run = toc;
-disp(['Time to to complete:' num2str(round(time_to_run,1) / 60) ' minutes']);
+disp(['Time to complete: ' num2str(round(time_to_run,1) / 60) ' minutes']);
 
 %%%% Store other relevant results in results structure 
 model_results.runtime = round(time_to_run,1) / 60;

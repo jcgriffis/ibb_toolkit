@@ -41,11 +41,11 @@ if ~strcmp(model_results.cfg.model_spec, 'prop_sub')
     % FWE results for theoretical p-values
     if isfield(model_results, 'coeff_vfwe_pvals')
         nifti_out(:) = 0;
-        nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = mask_stat_map(model_results.tstat, model_results.coeff_vfwe_pvals < model_results.cfg.fwe_thresh, [stat_name '_vfwe' fwe_thresh]);
+        nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = mask_stat_map(model_results.tstat, model_results.coeff_vfwe_pvals <= model_results.cfg.fwe_thresh, [stat_name '_vfwe' fwe_thresh]);
         write_nifti_output(nifti_out, [stat_name '_vfwe' fwe_thresh '.nii'], nifti_hdr, model_results.cfg);
         if ~strcmp(model_results.cfg.model_spec, 'munilr') && ~strcmp(model_results.cfg.model_spec, 'muniolsr') && ~strcmp(model_results.cfg.model_spec, 'bmunz') && ~strcmp(model_results.cfg.model_spec, 'ttest') && ~strcmp(model_results.cfg.model_spec, 'munimnr')
             nifti_out(:) = 0;
-            nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = mask_stat_map(model_results.coeff, model_results.coeff_vfwe_pvals < model_results.cfg.fwe_thresh, ['coeff_vfwe' fwe_thresh]);
+            nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = mask_stat_map(model_results.coeff, model_results.coeff_vfwe_pvals <= model_results.cfg.fwe_thresh, ['coeff_vfwe' fwe_thresh]);
             write_nifti_output(nifti_out, ['coeff_vfwe' fwe_thresh '.nii'], nifti_hdr, model_results.cfg);      
         end
     end
@@ -53,11 +53,11 @@ if ~strcmp(model_results.cfg.model_spec, 'prop_sub')
     % FDR results for theoretical p-values
     if isfield(model_results, 'coeff_vfdr_pvals')
         nifti_out(:) = 0;
-        nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = mask_stat_map(model_results.tstat, model_results.coeff_vfdr_pvals < model_results.cfg.fdr_thresh, [stat_name '_vfdr' fdr_thresh]);
+        nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = mask_stat_map(model_results.tstat, model_results.coeff_vfdr_pvals <= model_results.cfg.fdr_thresh, [stat_name '_vfdr' fdr_thresh]);
         write_nifti_output(nifti_out, [stat_name '_vfdr' fdr_thresh '.nii'], nifti_hdr, model_results.cfg);
         if ~strcmp(model_results.cfg.model_spec, 'munilr') && ~strcmp(model_results.cfg.model_spec, 'muniolsr') && ~strcmp(model_results.cfg.model_spec, 'bmunz') && ~strcmp(model_results.cfg.model_spec, 'ttest')  && ~strcmp(model_results.cfg.model_spec, 'munimnr')
             nifti_out(:) = 0;
-            nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = mask_stat_map(model_results.coeff, model_results.coeff_vfdr_pvals < model_results.cfg.fdr_thresh, ['coeff_vfdr' fdr_thresh]);
+            nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = mask_stat_map(model_results.coeff, model_results.coeff_vfdr_pvals <= model_results.cfg.fdr_thresh, ['coeff_vfdr' fdr_thresh]);
             write_nifti_output(nifti_out, ['coeff_vfdr' fdr_thresh '.nii'], nifti_hdr, model_results.cfg);   
         end
     end
@@ -73,11 +73,11 @@ if ~strcmp(model_results.cfg.model_spec, 'prop_sub')
             % Uncorrected voxel p-values
             if model_results.cfg.perm.write_uncorrected_images == 1 && isfield(model_results.perm, 'p_coeff')
                 nifti_out(:) = 0;
-                nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = mask_stat_map(model_results.tstat, model_results.perm.p_coeff < model_results.cfg.unc_thresh, [stat_name '_uncp' unc_thresh]);
+                nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = mask_stat_map(model_results.tstat, model_results.perm.p_coeff <= model_results.cfg.unc_thresh, [stat_name '_uncp' unc_thresh]);
                 write_nifti_output(nifti_out, [stat_name '_uncp' unc_thresh '.nii'], nifti_hdr, model_results.cfg);
                 nifti_out(:) = 0;
                 if ~any(strcmp(model_results.cfg.model_spec, {'munilr', 'muniolsr', 'munimnr', 'bmunz', 'ttest'}))
-                    nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = mask_stat_map(model_results.coeff, model_results.perm.p_coeff < model_results.cfg.unc_thresh, ['coeff_uncp' unc_thresh]);
+                    nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = mask_stat_map(model_results.coeff, model_results.perm.p_coeff <= model_results.cfg.unc_thresh, ['coeff_uncp' unc_thresh]);
                     write_nifti_output(nifti_out, ['coeff_uncp' unc_thresh '.nii'], nifti_hdr, model_results.cfg);        
                 end
             end
@@ -85,11 +85,11 @@ if ~strcmp(model_results.cfg.model_spec, 'prop_sub')
             % FWE voxel p-values
             if isfield(model_results.perm, 'fwep_coeff')
                 nifti_out(:) = 0;
-                nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = mask_stat_map(model_results.tstat, model_results.perm.fwep_coeff < model_results.cfg.fwe_thresh, [stat_name '_vfwe' fwe_thresh]);
+                nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = mask_stat_map(model_results.tstat, model_results.perm.fwep_coeff <= model_results.cfg.fwe_thresh, [stat_name '_vfwe' fwe_thresh]);
                 write_nifti_output(nifti_out, [stat_name '_vfwe' fwe_thresh '.nii'], nifti_hdr, model_results.cfg);
                 nifti_out(:) = 0;
                 if ~any(strcmp(model_results.cfg.model_spec, {'munilr', 'muniolsr', 'munimnr', 'bmunz', 'ttest'})) % these models have no separate coefficient map
-                    nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = mask_stat_map(model_results.coeff, model_results.perm.fwep_coeff < model_results.cfg.fwe_thresh, ['coeff_vfwe' fwe_thresh]);
+                    nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = mask_stat_map(model_results.coeff, model_results.perm.fwep_coeff <= model_results.cfg.fwe_thresh, ['coeff_vfwe' fwe_thresh]);
                     write_nifti_output(nifti_out, ['coeff_vfwe' fwe_thresh '.nii'], nifti_hdr, model_results.cfg);        
                 end
             end
@@ -97,11 +97,11 @@ if ~strcmp(model_results.cfg.model_spec, 'prop_sub')
             % FWE voxel p-values
             if isfield(model_results.perm, 'fdrp_coeff')
                 nifti_out(:) = 0;
-                nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = mask_stat_map(model_results.tstat, model_results.perm.fdrp_coeff < model_results.cfg.fdr_thresh, [stat_name '_vfdr' fdr_thresh]);
+                nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = mask_stat_map(model_results.tstat, model_results.perm.fdrp_coeff <= model_results.cfg.fdr_thresh, [stat_name '_vfdr' fdr_thresh]);
                 write_nifti_output(nifti_out, [stat_name '_vfdr' fdr_thresh '.nii'], nifti_hdr, model_results.cfg);
                 nifti_out(:) = 0;
                 if ~strcmp(model_results.cfg.model_spec, 'munilr') && ~strcmp(model_results.cfg.model_spec, 'muniolsr') && ~strcmp(model_results.cfg.model_spec, 'bmunz') && ~strcmp(model_results.cfg.model_spec, 'ttest')  && ~strcmp(model_results.cfg.model_spec, 'munimnr')
-                    nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = mask_stat_map(model_results.coeff, model_results.perm.fdrp_coeff < model_results.cfg.fdr_thresh, ['coeff_vfdr' fdr_thresh]);
+                    nifti_out(model_results.cfg.mask_inds(model_results.X_ind)) = mask_stat_map(model_results.coeff, model_results.perm.fdrp_coeff <= model_results.cfg.fdr_thresh, ['coeff_vfdr' fdr_thresh]);
                     write_nifti_output(nifti_out, ['coeff_vfdr' fdr_thresh '.nii'], nifti_hdr, model_results.cfg);        
                 end
             end

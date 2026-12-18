@@ -96,7 +96,7 @@ if sidedness == 1
 elseif sidedness == 2
     pval = (tcdf(stat_, df)) * multi(sidedness);
 elseif sidedness == 3
-    pval = (1-tcdf(stat_, df)) * multi(sidedness);
+    pval = tcdf(stat_, df, 'upper') * multi(sidedness); % (1 - tcdf rounds to 0 for large statistics)
 else
     fprintf(1,'\nERROR in calc_pval, return NaN\n');
     pval = NaN;
