@@ -84,7 +84,7 @@ if nargout > 1
         case 2
             pval = tcdf(stat, df);
         case 3
-            pval = 1 - tcdf(stat, df);
+            pval = tcdf(stat, df, 'upper'); % (1 - tcdf rounds to 0 for large statistics)
         otherwise
             error('sidedness must be 1, 2 or 3');
     end
